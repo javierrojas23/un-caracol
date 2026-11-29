@@ -600,12 +600,14 @@ window.addEventListener('resize',syncPagePosition);
 syncPagePosition();
 
 
-let fitPercent=100;
+const defaultFitPercent=window.matchMedia('(max-width:600px)').matches?60:100;
+let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
 function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
 document.getElementById('fitMinus').addEventListener('click',()=>{fitPercent=Math.max(50,fitPercent-10);applyFit()});
 document.getElementById('fitPlus').addEventListener('click',()=>{fitPercent=Math.min(100,fitPercent+10);applyFit()});
-document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=100;applyFit()});
+document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=defaultFitPercent;applyFit()});
+applyFit();
 
 makeLevels();
 syncProgressHud();
@@ -629,6 +631,24 @@ function startPencilAudio(){
 function stopPencilAudio(){
  pencilAudio.pause();pencilAudio.currentTime=0;
 }
+function stopAllGameAudio(){
+ bgMusic.pause();
+ pencilAudio.pause();pencilAudio.currentTime=0;
+ celebrationAudio.pause();celebrationAudio.currentTime=0;
+ drawing=false;
+}
+function handlePageHidden(){
+ stopAllGameAudio();
+ if(musicEnabled){
+  musicEnabled=false;
+  musicToggle.setAttribute('aria-pressed','false');
+  musicToggle.textContent='♫ Música: silenciada';
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')handlePageHidden();
+});
+window.addEventListener('pagehide',handlePageHidden);
 function playCelebration(){
  if(!fxEnabled)return;
  celebrationAudio.pause();celebrationAudio.currentTime=0;
