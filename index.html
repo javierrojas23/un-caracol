@@ -614,6 +614,11 @@ function applyFit(){
  const wrapStyle=getComputedStyle(stageWrap);
  const verticalExtras=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
   .reduce((sum,key)=>sum+(parseFloat(wrapStyle[key])||0),0);
+ /* Evita que el contenedor flex reduzca el escenario antes de aplicar
+    la escala. Esa doble reducción recortaba el pentagrama y desplazaba
+    el punto de inicio. El escenario se centra con márgenes automáticos. */
+ stageWrap.style.display='block';
+ drawingStage.style.margin='0 auto';
  stageWrap.style.height=(drawingStage.offsetHeight*scale+verticalExtras)+'px';
  document.getElementById('fitLabel').textContent=fitPercent+'%';
 }
