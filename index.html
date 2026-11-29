@@ -603,11 +603,25 @@ syncPagePosition();
 const defaultFitPercent=window.matchMedia('(max-width:600px)').matches?60:100;
 let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
-function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
+function applyFit(){
+ const scale=fitPercent/100;
+ drawingStage.style.transform='scale('+scale+')';
+ drawingStage.style.transformOrigin='top center';
+ /* El transform visual no reduce la altura reservada en el flujo.
+    Ajustamos el contenedor a la altura realmente visible para que el pentagrama
+    quede centrado y no aparezca un gran espacio vacío debajo. */
+ const stageWrap=drawingStage.parentElement;
+ const wrapStyle=getComputedStyle(stageWrap);
+ const verticalExtras=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
+  .reduce((sum,key)=>sum+(parseFloat(wrapStyle[key])||0),0);
+ stageWrap.style.height=(drawingStage.offsetHeight*scale+verticalExtras)+'px';
+ document.getElementById('fitLabel').textContent=fitPercent+'%';
+}
 document.getElementById('fitMinus').addEventListener('click',()=>{fitPercent=Math.max(50,fitPercent-10);applyFit()});
 document.getElementById('fitPlus').addEventListener('click',()=>{fitPercent=Math.min(100,fitPercent+10);applyFit()});
 document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=defaultFitPercent;applyFit()});
 applyFit();
+window.addEventListener('resize',applyFit);
 
 makeLevels();
 syncProgressHud();
