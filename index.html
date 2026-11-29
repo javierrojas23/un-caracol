@@ -500,7 +500,7 @@ img.onload=()=>{
 };
 img.onerror=()=>{document.getElementById('message').textContent='No se pudo cargar la guía. Recarga la página e inténtalo nuevamente.'};
 guide.onerror=()=>{document.getElementById('message').textContent='No se pudo mostrar la guía del nivel.'};
-img.src=dataUrl;guide.src=dataUrl;makeLevels()}
+img.src=dataUrl;guide.src=dataUrl;makeLevels();setTimeout(()=>{window.scrollTo(0,0);if(typeof syncPagePosition==='function')syncPagePosition()},120)}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*650/r.width,y:(e.clientY-r.top)*1934/r.height}}
 function down(e){if(done)return;let p=pos(e);if(!points.length){let d=Math.hypot(p.x-325,p.y-1200);if(d>75){document.getElementById('message').textContent='Empieza en el punto negro de la segunda línea desde abajo.';return}}drawing=true;startPencilAudio();document.getElementById('startPulseGroup').style.display='none';document.getElementById('startPulseGroup').style.visibility='hidden';canvas.setPointerCapture(e.pointerId);last=p;points.push(p);updateProgress();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=17;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e34d35'}
 function move(e){if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;points.push(p);updateProgress()}
