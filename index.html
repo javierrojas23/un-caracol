@@ -453,8 +453,29 @@ function showLevelIntro(n){
 }
 document.getElementById('beginLevel').addEventListener('click',()=>{
  document.getElementById('levelIntro').classList.remove('show');
+ document.body.classList.remove('levelIntroOpen');
  loadLevel(pendingLevel);
+ scheduleExerciseAlignment();
 });
+
+/* En móviles, encuadra automáticamente el punto de inicio en la zona
+   visible entre el HUD superior y los controles inferiores. */
+function alignExerciseInViewport(){
+ const anchor=document.getElementById('startPulseGroup');
+ if(!anchor || !document.body.classList.contains('gameStarted')) return;
+ const rect=anchor.getBoundingClientRect();
+ const targetY=window.innerHeight*0.52;
+ const nextY=Math.max(0,Math.min(
+   document.documentElement.scrollHeight-window.innerHeight,
+   window.scrollY+rect.top-targetY
+ ));
+ window.scrollTo(0,nextY);
+}
+function scheduleExerciseAlignment(){
+ if(!window.matchMedia('(max-width:600px)').matches) return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(alignExerciseInViewport,80)));
+}
+
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
 function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
@@ -500,7 +521,7 @@ img.onload=()=>{
 };
 img.onerror=()=>{document.getElementById('message').textContent='No se pudo cargar la guía. Recarga la página e inténtalo nuevamente.'};
 guide.onerror=()=>{document.getElementById('message').textContent='No se pudo mostrar la guía del nivel.'};
-img.src=dataUrl;guide.src=dataUrl;makeLevels();setTimeout(()=>{window.scrollTo(0,0);if(typeof syncPagePosition==='function')syncPagePosition()},120)}
+img.src=dataUrl;guide.src=dataUrl;makeLevels();setTimeout(()=>{scheduleExerciseAlignment();if(typeof syncPagePosition==='function')syncPagePosition()},180)}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*650/r.width,y:(e.clientY-r.top)*1934/r.height}}
 function down(e){if(done)return;let p=pos(e);if(!points.length){let d=Math.hypot(p.x-325,p.y-1200);if(d>75){document.getElementById('message').textContent='Empieza en el punto negro de la segunda línea desde abajo.';return}}drawing=true;startPencilAudio();document.getElementById('startPulseGroup').style.display='none';document.getElementById('startPulseGroup').style.visibility='hidden';canvas.setPointerCapture(e.pointerId);last=p;points.push(p);updateProgress();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=17;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e34d35'}
 function move(e){if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;points.push(p);updateProgress()}
@@ -687,6 +708,9 @@ fxToggle.addEventListener('click',()=>{
  if(!fxEnabled){stopPencilAudio();celebrationAudio.pause();celebrationAudio.currentTime=0;}
 });
 document.getElementById('startButton').addEventListener('click',startGameAudio);
+window.addEventListener('orientationchange',scheduleExerciseAlignment);
+window.addEventListener('resize',()=>{ if(document.body.classList.contains('gameStarted')) scheduleExerciseAlignment(); });
+
 
 </script>
 
