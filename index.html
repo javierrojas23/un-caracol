@@ -250,6 +250,35 @@ body.levelIntroOpen{overflow:hidden!important}
  #fxToggle::before{content:"♪";font-size:17px}
 }
 
+
+/* Indicador persistente de nivel y avances: visible durante toda la actividad */
+#progressHud{
+ display:none;position:fixed;z-index:1300;top:10px;left:50%;transform:translateX(-50%);
+ width:min(520px,calc(100vw - 150px));padding:9px 12px;
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+ background:rgba(255,255,255,.97);border:1px solid #cbdde7;border-radius:15px;
+ box-shadow:0 4px 18px rgba(20,55,75,.16);backdrop-filter:blur(12px);
+}
+body.gameStarted #progressHud{display:grid}
+.progressStat{text-align:center;min-width:0}
+.progressStat strong{display:block;font-size:1rem;line-height:1.2;color:#193b52;font-weight:900;white-space:nowrap}
+.progressStat span{display:block;margin-top:2px;font-size:.66rem;line-height:1.1;color:#668093;font-weight:750}
+body.gameStarted main>section.panel:nth-of-type(2){padding-top:76px}
+body.gameStarted .top{display:none}
+@media(max-width:600px){
+ #progressHud{
+  top:calc(env(safe-area-inset-top) + 7px);left:7px;right:48px;transform:none;
+  width:auto;padding:7px 6px;gap:3px;border-radius:12px;
+ }
+ .progressStat strong{font-size:.88rem}
+ .progressStat span{font-size:.59rem}
+ body.gameStarted main>section.panel:nth-of-type(2){padding-top:62px}
+}
+
+@media(min-width:601px) and (max-width:900px){
+ #progressHud{left:12px;right:150px;transform:none;width:auto}
+}
+
 </style></head><body><main>
 <header><h1>Un Caracol</h1><p>Aprendamos a dibujar la llave de sol · Cinco niveles</p></header>
 <section class="panel"><div class="mascot">
@@ -286,7 +315,7 @@ body.levelIntroOpen{overflow:hidden!important}
 <div id="message" role="status">Comienza en el punto negro y sigue la guía.</div>
 <div class="meter"><div id="fill"></div></div><div class="meta"><span id="progress">Trazado cubierto: 0%</span><span id="precision">Precisión: pendiente</span></div>
 <div class="controls"><button class="action secondary" id="clear">↶ Borrar e intentar</button><button class="action" id="check">✓ Revisar mi trazo</button><button class="action" id="next" disabled>Siguiente nivel →</button></div>
-<p class="small">El pentagrama mantiene la misma posición y separación en todos los niveles. Los modelos de trazado corresponden a los seis archivos originales compartidos.</p>
+
 </section>
 </main>
 
@@ -313,6 +342,11 @@ body.levelIntroOpen{overflow:hidden!important}
 
 <div id="desktopDock" aria-label="Controles flotantes del ejercicio">
   <div class="desktopDockTitle">Controles del ejercicio</div>
+</div>
+<div id="progressHud" role="status" aria-live="polite" aria-label="Progreso de la actividad">
+ <div class="progressStat"><strong id="hudLevel">1 / 5</strong><span>NIVEL</span></div>
+ <div class="progressStat"><strong>★ <b id="hudScore">0</b></strong><span>ESTRELLAS</span></div>
+ <div class="progressStat"><strong id="hudTries">0</strong><span>INTENTOS</span></div>
 </div>
 <div id="mobileDock" aria-label="Controles del ejercicio">
   <div class="dockProgress"><span id="dockLevel">Nivel 1 de 5</span><span id="dockProgress">0%</span></div>
@@ -389,6 +423,12 @@ const desc=[
 "¡Reto final! Dibuja toda la llave de sol siguiendo los puntos, desde el inicio hasta el final, sin levantar el dedo ni soltar el mouse."
 ];
 let level=0,score=0,tries=0,unlocked=0,drawing=false,done=false,last=null,points=[];
+function syncProgressHud(){
+ document.getElementById('hudLevel').textContent=(level+1)+' / 5';
+ document.getElementById('hudScore').textContent=score;
+ document.getElementById('hudTries').textContent=tries;
+}
+
 const guide=document.getElementById('guide'),canvas=document.getElementById('ink'),ctx=canvas.getContext('2d');
 const tasks=document.getElementById('task'),instruction=document.getElementById('instruction');
 const levels=document.getElementById('levels');
@@ -416,7 +456,7 @@ document.getElementById('beginLevel').addEventListener('click',()=>{
  loadLevel(pendingLevel);
 });
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
-function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
+function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
 img.onload=()=>{
   const off=document.createElement('canvas');off.width=650;off.height=1934;
@@ -512,7 +552,7 @@ function updateProgress(){
 }
 function evaluate(){
  if(points.length<15){showFeedback('Tu trazo es muy corto. Inténtalo siguiendo toda la guía.');return}
- tries++;document.getElementById('tries').textContent=tries;
+ tries++;document.getElementById('tries').textContent=tries;syncProgressHud();
  if(!guidePoints.length){showFeedback('La guía todavía se está cargando. Espera un momento.');return}
  const pct=calculateCoverage();
  document.getElementById('precision').textContent='Trazado cubierto: '+pct+'%';
@@ -522,7 +562,7 @@ function evaluate(){
  document.getElementById('progress').textContent='Trazado cubierto: '+pct+'%';
  if(pct>60){
    stopPencilAudio();playCelebration();
-   if(!done){score++;document.getElementById('score').textContent=score;}
+   if(!done){score++;document.getElementById('score').textContent=score;syncProgressHud();}
    done=true;unlocked=Math.max(unlocked,level+1);
    showFeedback(level===4?'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.':'¡Muy bien! Has completado este movimiento.',true);
    if(level===4)document.getElementById('finalActions').classList.add('show');
@@ -568,6 +608,7 @@ document.getElementById('fitPlus').addEventListener('click',()=>{fitPercent=Math
 document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=100;applyFit()});
 
 makeLevels();
+syncProgressHud();
 
 const bgMusic=document.getElementById('backgroundMusic');
 const pencilAudio=document.getElementById('pencilSound');
