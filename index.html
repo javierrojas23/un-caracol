@@ -81,6 +81,22 @@ button.secondary{background:#edf5fa;color:#245571;box-shadow:0 3px 0 #d2e1e9}but
 @media(max-width:600px){.fitTools{display:flex}}
 
 
+
+/* Control flotante de desplazamiento también disponible en computadores */
+@media (min-width:601px){
+ #scrollTools{
+   display:flex;position:fixed;z-index:999;right:14px;top:50%;
+   transform:translateY(-50%);flex-direction:column;align-items:center;
+   gap:10px;padding:12px 9px;background:rgba(255,255,255,.96);
+   border:1px solid #cbdde7;border-radius:18px;
+   box-shadow:0 5px 18px rgba(20,55,75,.15);
+ }
+ #scrollTools label{font-size:.72rem;font-weight:800;color:#557185;
+   writing-mode:vertical-rl;direction:rtl;transform:rotate(180deg)}
+ #pagePosition{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;
+   width:24px;height:190px;accent-color:#397f9a;cursor:ns-resize}
+}
+
 /* Pantalla de bienvenida común a móviles, tabletas y computadores */
 #startScreen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,35,52,.78);backdrop-filter:blur(8px)}
 #startScreen.dismissed{display:none}
@@ -297,6 +313,12 @@ body.gameStarted .top{display:none}
  #progressHud{left:12px;right:150px;transform:none;width:auto}
 }
 
+
+#confettiCanvas{
+ position:fixed;inset:0;width:100%;height:100%;z-index:5000;
+ pointer-events:none;display:none;
+}
+
 </style></head><body><main>
 <header><h1>Un Caracol</h1><p>Aprendamos a dibujar la llave de sol · Cinco niveles</p></header>
 <section class="panel"><div class="mascot">
@@ -344,7 +366,7 @@ body.gameStarted .top{display:none}
     <h1 id="startTitle">Un Caracol</h1>
     <h2>Aprendamos a dibujar la llave de sol</h2>
     <p>¡Hola! Vamos a construir la llave de sol paso a paso. Sigue el camino punteado en el orden indicado y mantén presionado el mouse o el dedo mientras dibujas. En el último nivel, ¡dibuja la llave de sol completa de un solo trazo!</p>
-    <p class="startTip">Para avanzar en cada nivel necesitas alcanzar más del 60% del trazado.</p>
+    <p class="startTip">Para avanzar en cada nivel necesitas alcanzar un porcentaje igual o superior al 80% del trazado.</p>
     <div class="startActions">
       <button type="button" id="viewTutorialButton">Ver tutorial</button>
       <button type="button" id="startButton">Iniciar actividad</button>
@@ -511,9 +533,21 @@ function showLevelIntro(n){
  document.getElementById('levelIntroText').textContent=n===0?'Observa el punto negro: comienza desde allí y sigue la línea punteada.':desc[n];
  document.getElementById('levelIntro').classList.add('show');document.body.classList.add('levelIntroOpen');
 }
+function centerActivityView(){
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+   window.scrollTo(0,max*0.5);
+   pagePosition.value=500;
+   syncPagePosition();
+  });
+ });
+}
 document.getElementById('beginLevel').addEventListener('click',()=>{
  document.getElementById('levelIntro').classList.remove('show');
+ document.body.classList.remove('levelIntroOpen');
  loadLevel(pendingLevel);
+ centerActivityView();
 });
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
 function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
@@ -610,6 +644,74 @@ function updateProgress(){
  document.getElementById('dockProgress').textContent=pct+'%';
  document.getElementById('progress').textContent='Trazado cubierto: '+pct+'%';
 }
+
+let confettiActive=false;
+function launchConfetti(){
+ const canvas=document.getElementById('confettiCanvas');
+ const context=canvas.getContext('2d');
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const width=window.innerWidth,height=window.innerHeight;
+ canvas.width=Math.round(width*dpr);
+ canvas.height=Math.round(height*dpr);
+ canvas.style.display='block';
+ context.setTransform(dpr,0,0,dpr,0,0);
+ const colors=['#f3bf58','#237b62','#286b91','#e56b6f','#8c6bd1','#f28c45','#64b6a5'];
+ const particles=[];
+ const bursts=[
+  {x:width*.18,y:height*.76},
+  {x:width*.5,y:height*.82},
+  {x:width*.82,y:height*.76}
+ ];
+ bursts.forEach(origin=>{
+  for(let i=0;i<75;i++){
+   const angle=Math.random()*Math.PI*2;
+   const speed=2.5+Math.random()*7;
+   particles.push({
+    x:origin.x,y:origin.y,
+    vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-3,
+    gravity:.12+Math.random()*.10,
+    rotation:Math.random()*Math.PI,
+    spin:(Math.random()-.5)*.22,
+    size:4+Math.random()*7,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    shape:Math.random()<.28?'circle':'rect',
+    life:150+Math.random()*70
+   });
+  }
+ });
+ const started=performance.now();
+ confettiActive=true;
+ function frame(now){
+  if(!confettiActive)return;
+  context.clearRect(0,0,width,height);
+  let alive=0;
+  for(const p of particles){
+   if(p.life<=0)continue;
+   alive++;
+   p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.vx*=.994;
+   p.rotation+=p.spin;p.life--;
+   context.save();
+   context.translate(p.x,p.y);
+   context.rotate(p.rotation);
+   context.fillStyle=p.color;
+   if(p.shape==='circle'){
+    context.beginPath();context.arc(0,0,p.size*.48,0,Math.PI*2);context.fill();
+   }else{
+    context.fillRect(-p.size*.55,-p.size*.32,p.size*1.1,p.size*.64);
+   }
+   context.restore();
+  }
+  if(alive>0 && now-started<5200){
+   requestAnimationFrame(frame);
+  }else{
+   context.clearRect(0,0,width,height);
+   canvas.style.display='none';
+   confettiActive=false;
+  }
+ }
+ requestAnimationFrame(frame);
+}
+
 function evaluate(){
  if(points.length<15){showFeedback('Tu trazo es muy corto. Inténtalo siguiendo toda la guía.');return}
  tries++;document.getElementById('tries').textContent=tries;syncProgressHud();
@@ -620,9 +722,9 @@ function evaluate(){
  document.getElementById('dockFill').style.width=pct+'%';
  document.getElementById('dockProgress').textContent=pct+'%';
  document.getElementById('progress').textContent='Trazado cubierto: '+pct+'%';
- if(pct>60){
+ if(pct>=80){
    stopPencilAudio();playCelebration();
-   if(!done){score++;document.getElementById('score').textContent=score;syncProgressHud();}
+   if(!done){score++;document.getElementById('score').textContent=score;syncProgressHud();if(level===4)launchConfetti();}
    done=true;unlocked=Math.max(unlocked,level+1);
    showFeedback(level===4?'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.':'¡Muy bien! Has completado este movimiento.',true);
    if(level===4)document.getElementById('finalActions').classList.add('show');
@@ -634,7 +736,7 @@ function evaluate(){
    done=false;
    document.getElementById('next').disabled=true;
    document.getElementById('dockNext').disabled=true;
-   showFeedback('Has alcanzado un '+pct+'%. Necesitas superar el 60% del trazado para avanzar. ¡Inténtalo nuevamente!',false);
+   showFeedback('Has alcanzado un '+pct+'%. Necesitas alcanzar al menos el 80% del trazado para avanzar. ¡Inténtalo nuevamente!',false);
  }
 }
 document.getElementById('check').onclick=evaluate;
@@ -660,7 +762,7 @@ window.addEventListener('resize',syncPagePosition);
 syncPagePosition();
 
 
-const defaultFitPercent=window.matchMedia('(max-width:600px)').matches?60:100;
+const defaultFitPercent=60;
 let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
 function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
@@ -732,4 +834,5 @@ document.getElementById('startButton').addEventListener('click',startGameAudio);
 </script>
 
 
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
 </body></html>
