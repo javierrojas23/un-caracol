@@ -89,6 +89,24 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
 .startArtwork{display:block;width:auto;height:auto;max-width:min(220px,58vw);max-height:30vh;object-fit:contain;margin:0 auto 10px;border-radius:12px}.startIcon{font-size:2rem}.startCard h1{margin:8px 0 0;font-size:clamp(1.8rem,5vw,2.5rem)}.startCard h2{margin:4px 0 18px;color:#397a91}
 .startCard p{line-height:1.55;font-size:1rem}.startTip{font-weight:800;color:#237b62}
 #startButton{border:0;border-radius:14px;padding:13px 30px;background:#237b62;color:white;font-size:1.05rem;font-weight:850;cursor:pointer;margin-top:8px}
+.startActions{display:flex;justify-content:center;align-items:stretch;gap:12px;margin-top:12px;flex-wrap:wrap}
+.startActions button{border:0;border-radius:14px;padding:13px 24px;min-width:190px;color:#fff;font-size:1.02rem;font-weight:850;cursor:pointer}
+#viewTutorialButton{background:#397a91}
+#startButton{margin-top:0}
+#tutorialScreen{display:none;position:fixed;inset:0;z-index:3200;align-items:center;justify-content:center;padding:12px;background:rgba(12,35,52,.90);backdrop-filter:blur(8px)}
+#tutorialScreen.active{display:flex}
+.tutorialCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:min(1100px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:0}
+#tutorialImage{display:block;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
+#tutorialBackButton{flex:0 0 auto;border:0;border-radius:13px;padding:11px 28px;background:#237b62;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+@media(max-width:700px){
+ .startActions{flex-direction:column;gap:9px}
+ .startActions button{width:100%;min-width:0}
+ #tutorialScreen{padding:8px}
+ .tutorialCard{height:calc(100vh - 16px);height:calc(100dvh - 16px);gap:8px}
+ #tutorialImage{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
+ #tutorialBackButton{padding:9px 24px;font-size:.95rem}
+}
+
 /* Mensajes siempre centrados sobre el área de dibujo */
 .stagewrap{position:relative}
 #feedbackOverlay{display:none;position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,430px);padding:15px 18px;border-radius:16px;background:rgba(34,57,72,.94);color:#fff;text-align:center;font-size:clamp(.9rem,2.2vw,1.12rem);font-weight:850;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.25);pointer-events:none}
@@ -327,7 +345,17 @@ body.gameStarted .top{display:none}
     <h2>Aprendamos a dibujar la llave de sol</h2>
     <p>¡Hola! Vamos a construir la llave de sol paso a paso. Sigue el camino punteado en el orden indicado y mantén presionado el mouse o el dedo mientras dibujas. En el último nivel, ¡dibuja la llave de sol completa de un solo trazo!</p>
     <p class="startTip">Para avanzar en cada nivel necesitas alcanzar más del 60% del trazado.</p>
-    <button type="button" id="startButton">Iniciar actividad</button>
+    <div class="startActions">
+      <button type="button" id="viewTutorialButton">Ver tutorial</button>
+      <button type="button" id="startButton">Iniciar actividad</button>
+    </div>
+  </div>
+</div>
+
+<div id="tutorialScreen" role="dialog" aria-modal="true" aria-label="Tutorial de controles">
+  <div class="tutorialCard">
+    <img id="tutorialImage" src="tutorial-movil.jpeg" alt="Tutorial de los controles de Un Caracol" />
+    <button type="button" id="tutorialBackButton">← Volver</button>
   </div>
 </div>
 
@@ -396,6 +424,38 @@ document.getElementById('startButton').addEventListener('click',()=>{
  document.body.classList.add('gameStarted');
  showLevelIntro(0);
 });
+const tutorialScreen=document.getElementById('tutorialScreen');
+const tutorialImage=document.getElementById('tutorialImage');
+const tutorialQuery=window.matchMedia('(max-width:700px)');
+function setTutorialImage(){
+  const isMobile=tutorialQuery.matches;
+  tutorialImage.src=isMobile?'tutorial-movil.jpeg':'tutorial-computador.png';
+  tutorialImage.alt=isMobile
+    ?'Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido.'
+    :'Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido.';
+}
+function openTutorial(){
+  setTutorialImage();
+  document.getElementById('startScreen').classList.add('dismissed');
+  tutorialScreen.classList.add('active');
+  document.getElementById('tutorialBackButton').focus();
+}
+function closeTutorial(){
+  tutorialScreen.classList.remove('active');
+  document.getElementById('startScreen').classList.remove('dismissed');
+  document.getElementById('viewTutorialButton').focus();
+}
+document.getElementById('viewTutorialButton').addEventListener('click',openTutorial);
+document.getElementById('tutorialBackButton').addEventListener('click',closeTutorial);
+if(tutorialQuery.addEventListener){
+  tutorialQuery.addEventListener('change',()=>{
+    if(tutorialScreen.classList.contains('active')) setTutorialImage();
+  });
+}
+document.addEventListener('keydown',(event)=>{
+  if(event.key==='Escape' && tutorialScreen.classList.contains('active')) closeTutorial();
+});
+
 const levelIntroModal=document.getElementById('levelIntro');
 if(levelIntroModal && levelIntroModal.parentElement!==document.body){
  document.body.appendChild(levelIntroModal);
@@ -453,29 +513,8 @@ function showLevelIntro(n){
 }
 document.getElementById('beginLevel').addEventListener('click',()=>{
  document.getElementById('levelIntro').classList.remove('show');
- document.body.classList.remove('levelIntroOpen');
  loadLevel(pendingLevel);
- scheduleExerciseAlignment();
 });
-
-/* En móviles, encuadra automáticamente el punto de inicio en la zona
-   visible entre el HUD superior y los controles inferiores. */
-function alignExerciseInViewport(){
- const anchor=document.getElementById('startPulseGroup');
- if(!anchor || !document.body.classList.contains('gameStarted')) return;
- const rect=anchor.getBoundingClientRect();
- const targetY=window.innerHeight*0.52;
- const nextY=Math.max(0,Math.min(
-   document.documentElement.scrollHeight-window.innerHeight,
-   window.scrollY+rect.top-targetY
- ));
- window.scrollTo(0,nextY);
-}
-function scheduleExerciseAlignment(){
- if(!window.matchMedia('(max-width:600px)').matches) return;
- requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(alignExerciseInViewport,80)));
-}
-
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
 function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
@@ -521,7 +560,7 @@ img.onload=()=>{
 };
 img.onerror=()=>{document.getElementById('message').textContent='No se pudo cargar la guía. Recarga la página e inténtalo nuevamente.'};
 guide.onerror=()=>{document.getElementById('message').textContent='No se pudo mostrar la guía del nivel.'};
-img.src=dataUrl;guide.src=dataUrl;makeLevels();setTimeout(()=>{scheduleExerciseAlignment();if(typeof syncPagePosition==='function')syncPagePosition()},180)}
+img.src=dataUrl;guide.src=dataUrl;makeLevels()}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*650/r.width,y:(e.clientY-r.top)*1934/r.height}}
 function down(e){if(done)return;let p=pos(e);if(!points.length){let d=Math.hypot(p.x-325,p.y-1200);if(d>75){document.getElementById('message').textContent='Empieza en el punto negro de la segunda línea desde abajo.';return}}drawing=true;startPencilAudio();document.getElementById('startPulseGroup').style.display='none';document.getElementById('startPulseGroup').style.visibility='hidden';canvas.setPointerCapture(e.pointerId);last=p;points.push(p);updateProgress();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=17;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e34d35'}
 function move(e){if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;points.push(p);updateProgress()}
@@ -624,30 +663,11 @@ syncPagePosition();
 const defaultFitPercent=window.matchMedia('(max-width:600px)').matches?60:100;
 let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
-function applyFit(){
- const scale=fitPercent/100;
- drawingStage.style.transform='scale('+scale+')';
- drawingStage.style.transformOrigin='top center';
- /* El transform visual no reduce la altura reservada en el flujo.
-    Ajustamos el contenedor a la altura realmente visible para que el pentagrama
-    quede centrado y no aparezca un gran espacio vacío debajo. */
- const stageWrap=drawingStage.parentElement;
- const wrapStyle=getComputedStyle(stageWrap);
- const verticalExtras=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
-  .reduce((sum,key)=>sum+(parseFloat(wrapStyle[key])||0),0);
- /* Evita que el contenedor flex reduzca el escenario antes de aplicar
-    la escala. Esa doble reducción recortaba el pentagrama y desplazaba
-    el punto de inicio. El escenario se centra con márgenes automáticos. */
- stageWrap.style.display='block';
- drawingStage.style.margin='0 auto';
- stageWrap.style.height=(drawingStage.offsetHeight*scale+verticalExtras)+'px';
- document.getElementById('fitLabel').textContent=fitPercent+'%';
-}
+function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
 document.getElementById('fitMinus').addEventListener('click',()=>{fitPercent=Math.max(50,fitPercent-10);applyFit()});
 document.getElementById('fitPlus').addEventListener('click',()=>{fitPercent=Math.min(100,fitPercent+10);applyFit()});
 document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=defaultFitPercent;applyFit()});
 applyFit();
-window.addEventListener('resize',applyFit);
 
 makeLevels();
 syncProgressHud();
@@ -708,9 +728,6 @@ fxToggle.addEventListener('click',()=>{
  if(!fxEnabled){stopPencilAudio();celebrationAudio.pause();celebrationAudio.currentTime=0;}
 });
 document.getElementById('startButton').addEventListener('click',startGameAudio);
-window.addEventListener('orientationchange',scheduleExerciseAlignment);
-window.addEventListener('resize',()=>{ if(document.body.classList.contains('gameStarted')) scheduleExerciseAlignment(); });
-
 
 </script>
 
