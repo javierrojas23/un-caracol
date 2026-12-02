@@ -378,6 +378,21 @@ body.gameStarted .top{display:none}
  #feedbackOverlay{width:88vw!important;padding:13px!important;font-size:.9rem!important}
 }
 
+
+/* Felicitación con la identidad visual del consejo del caracol */
+#feedbackOverlay.success{
+ display:flex!important;align-items:center;justify-content:center;gap:12px;
+ background:#dff3ff!important;color:#174d70!important;
+ border:2px solid #286b91!important;text-align:left!important;
+}
+#feedbackOverlay #feedbackCaracol{display:none;width:76px;height:70px;flex:0 0 auto;object-fit:contain}
+#feedbackOverlay.success #feedbackCaracol{display:block}
+#feedbackOverlay #feedbackText{display:block;min-width:0}
+@media(max-width:600px){
+ #feedbackOverlay.success{gap:8px;padding:12px!important;text-align:left!important}
+ #feedbackOverlay #feedbackCaracol{width:58px;height:56px}
+}
+
 </style></head><body><main>
 <header><h1>Un Caracol</h1><p>Aprendamos a dibujar la llave de sol · Cinco niveles</p></header>
 <section class="panel"><div class="mascot">
@@ -407,7 +422,7 @@ body.gameStarted .top{display:none}
   </div>
  </div>
 </div>
-<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"></div>
+<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"><img id="feedbackCaracol" src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol"><span id="feedbackText"></span></div>
 <div id="finalActions" aria-label="Opciones al finalizar la actividad" hidden></div>
 <div class="stage" id="drawingStage">
 <svg id="staff" viewBox="0 0 650 1934" preserveAspectRatio="none" aria-hidden="true">
@@ -587,6 +602,7 @@ const img=new Image();let guidePixels=null,guidePoints=[];
 let pendingLevel=0;
 const levelIntroImage=document.getElementById('levelIntroImage');
 function showLevelIntro(n){
+ document.getElementById('feedbackOverlay').classList.remove('show');
  pendingLevel=n;
  document.getElementById('levelIntroTitle').textContent='Nivel '+(n+1)+': '+names[n];
  const levelImages=[
@@ -718,7 +734,7 @@ function showFeedback(message,success=false){
   completion.classList.add('show');
  }else{
   completion.classList.remove('show');
-  box.textContent=message;
+  document.getElementById('feedbackText').textContent=message;
   box.classList.add('show');
   box.classList.toggle('success',success);
  }
