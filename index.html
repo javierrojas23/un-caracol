@@ -346,11 +346,18 @@ body.gameStarted .top{display:none}
  pointer-events:none;
 }
 #completionMessage{
- display:block;padding:18px 22px;border-radius:18px;
- background:rgba(29,119,83,.97);color:#fff;text-align:center;
+ display:flex;align-items:center;justify-content:center;gap:14px;
+ padding:18px 22px;border:2px solid #286b91;border-radius:18px;
+ background:#eff8fd;color:#193b52;text-align:center;
  font-size:clamp(1rem,2.5vw,1.25rem);font-weight:850;line-height:1.4;
- box-shadow:0 10px 32px rgba(0,0,0,.24);
+ box-shadow:0 10px 32px rgba(0,0,0,.16);
 }
+#completionMessage img{
+ flex:0 0 auto;width:82px;height:76px;object-fit:contain;
+ transform:scaleX(-1);
+}
+#completionMessage .completionText{flex:1;min-width:0}
+
 #completionActions{
  display:flex;flex-direction:column;gap:10px;pointer-events:auto;
 }
@@ -365,7 +372,8 @@ body.gameStarted .top{display:none}
 @media(max-width:600px){
  #completionOverlay{padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
  #completionOverlay .completionCard{width:min(560px,92vw);gap:12px}
- #completionMessage{padding:16px 17px;font-size:1rem}
+ #completionMessage{padding:14px 13px;gap:9px;font-size:1rem}
+ #completionMessage img{width:62px;height:60px}
  #completionActions button{padding:13px 12px;font-size:.95rem}
  #feedbackOverlay{width:88vw!important;padding:13px!important;font-size:.9rem!important}
 }
@@ -389,7 +397,10 @@ body.gameStarted .top{display:none}
 </div>
 <div id="completionOverlay" aria-live="polite">
  <div class="completionCard">
-  <div id="completionMessage"></div>
+  <div id="completionMessage">
+   <img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol">
+   <span class="completionText"></span>
+  </div>
   <div id="completionActions">
    <button type="button" id="restartActivity">Realizar la actividad nuevamente</button>
    <button type="button" id="watchSong">Ver video de la canción "Un Caracol"</button>
@@ -703,7 +714,7 @@ function showFeedback(message,success=false){
  document.getElementById('message').textContent=message;
  if(success && level===4){
   box.classList.remove('show');
-  document.getElementById('completionMessage').textContent=message;
+  document.getElementById('completionMessage').querySelector('.completionText').textContent=message;
   completion.classList.add('show');
  }else{
   completion.classList.remove('show');
