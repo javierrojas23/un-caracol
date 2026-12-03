@@ -113,7 +113,9 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
 #tutorialScreen.active{display:flex}
 .tutorialCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:min(1100px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:0}
 #tutorialPicture{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:calc(100dvh - 88px)}
-#tutorialImage{display:block;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
+#tutorialPicture img{display:none;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
+@media(min-width:701px){#tutorialImageDesktop{display:block}}
+@media(max-width:700px){#tutorialImageMobile{display:block}}
 #tutorialBackButton{flex:0 0 auto;border:0;border-radius:13px;padding:11px 28px;background:#237b62;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 @media(max-width:700px){
  .startActions{flex-direction:column;gap:9px}
@@ -121,7 +123,7 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
  #tutorialScreen{padding:8px}
  .tutorialCard{height:calc(100vh - 16px);height:calc(100dvh - 16px);gap:8px}
  #tutorialPicture{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
- #tutorialImage{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
+ #tutorialPicture img{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
  #tutorialBackButton{padding:9px 24px;font-size:.95rem}
 }
 
@@ -506,8 +508,8 @@ body.gameStarted .top{display:none}
 <div id="tutorialScreen" role="dialog" aria-modal="true" aria-label="Tutorial de controles">
   <div class="tutorialCard">
     <picture id="tutorialPicture">
-      <source media="(max-width:700px)" srcset="tutorial-movil.jpeg">
-      <img id="tutorialImage" src="tutorial-computador.png" alt="Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido." />
+      <img id="tutorialImageDesktop" src="tutorial-computador.png" alt="Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido." />
+      <img id="tutorialImageMobile" src="tutorial-movil.jpeg" alt="Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido." />
     </picture>
     <button type="button" id="tutorialBackButton">← Volver</button>
   </div>
@@ -610,16 +612,7 @@ document.querySelectorAll('.levelChoice').forEach(button=>{
 document.getElementById('singleLevelHomeButton').addEventListener('click',returnToStart);
 document.getElementById('completionHomeButton').addEventListener('click',returnToStart);
 const tutorialScreen=document.getElementById('tutorialScreen');
-const tutorialImage=document.getElementById('tutorialImage');
-const tutorialQuery=window.matchMedia('(max-width:700px)');
-function setTutorialImage(){
-  const isMobile=tutorialQuery.matches;
-  tutorialImage.alt=isMobile
-    ?'Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido.'
-    :'Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido.';
-}
 function openTutorial(){
-  setTutorialImage();
   document.getElementById('startScreen').classList.add('dismissed');
   tutorialScreen.classList.add('active');
   document.getElementById('tutorialBackButton').focus();
@@ -631,11 +624,6 @@ function closeTutorial(){
 }
 document.getElementById('viewTutorialButton').addEventListener('click',openTutorial);
 document.getElementById('tutorialBackButton').addEventListener('click',closeTutorial);
-if(tutorialQuery.addEventListener){
-  tutorialQuery.addEventListener('change',()=>{
-    if(tutorialScreen.classList.contains('active')) setTutorialImage();
-  });
-}
 document.addEventListener('keydown',(event)=>{
   if(event.key==='Escape' && tutorialScreen.classList.contains('active')) closeTutorial();
 });
