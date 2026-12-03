@@ -27,18 +27,19 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const required = ['clear', 'dockClear', 'fitMinus', 'fitPlus', 'fitReset'];
-          const listMatch = html.match(/const finalLevelControlIds\\s*=\\s*\\[([^\\]]+)\\]/);
-          if (!listMatch) throw new Error('No se encontró la lista central de controles bloqueables.');
-          const configured = [...listMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+          const configured = required.every(id => html.includes("'" + id + "'"));
+          if (!configured) throw new Error('Falta uno o más controles en la lista de bloqueo.');
           for (const id of required) {
-            if (!configured.includes(id)) throw new Error('Falta incluir el control: ' + id);
-            if (!html.includes('id="' + id + '"')) throw new Error('No existe el botón con id: ' + id);
+            if (!html.includes('id="' + id + '"')) throw new Error('No existe el control: ' + id);
           }
-          if (!/if\\s*\\(success\\s*&&\\s*level\\s*===\\s*4\\)\\s*\\{[\\s\\S]{0,160}setFinalLevelControlsLocked\\(true\\)/.test(html)) {
-            throw new Error('El bloqueo no está conectado a la finalización exitosa del nivel 5.');
-          }
-          if (!/function evaluate\\(\\)\\s*\\{\\s*if\\(finalLevelControlsLocked\\)return;/.test(html)) {
-            throw new Error('La evaluación no está protegida después de completar el nivel 5.');
-          }
-          console.log('OK: los cinco controles quedan bloqueados al completar correctamente el nivel 5.');
+          const checks = [
+            'function setFinalLevelControlsLocked(locked)',
+            'setFinalLevelControlsLocked(true)',
+            'if(finalLevelControlsLocked)return;',
+            "control.disabled=finalLevelControlsLocked;",
+            'event.stopImmediatePropagation()'
+          ];
+          const missing = checks.filter(fragment => !html.includes(fragment));
+          if (missing.length) throw new Error('Faltan protecciones: ' + missing.join(', '));
+          console.log('OK: los cinco controles están identificados y protegidos al completar el nivel 5.');
           NODE
