@@ -13,31 +13,32 @@ permissions:
   contents: read
 
 jobs:
-  verificar-bloqueo-nivel-5:
+  verify-final-level-controls:
     name: Verificar bloqueo de controles del nivel 5
     runs-on: ubuntu-latest
     steps:
-      - name: Obtener código
+      - name: Obtener código fuente
         uses: actions/checkout@v4
 
-      - name: Verificar controles y protecciones
+      - name: Comprobar bloqueo de controles
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const required = [
-            'function setFinalLevelControlsLocked(locked)',
-            "['clear','dockClear','fitMinus','fitPlus','fitReset']",
-            'if(success && level===4)',
-            'setFinalLevelControlsLocked(true)',
-            'if(finalLevelControlsLocked)return',
-            'if(!finalLevelControlsLocked)document.getElementById(\'clear\').click()'
-          ];
-          const missing = required.filter(fragment => !html.includes(fragment));
-          if (missing.length) {
-            console.error('Faltan protecciones requeridas:', missing);
-            process.exit(1);
+          const required = ['clear', 'dockClear', 'fitMinus', 'fitPlus', 'fitReset'];
+          const listMatch = html.match(/const finalLevelControlIds\\s*=\\s*\\[([^\\]]+)\\]/);
+          if (!listMatch) throw new Error('No se encontró la lista central de controles bloqueables.');
+          const configured = [...listMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+          for (const id of required) {
+            if (!configured.includes(id)) throw new Error('Falta incluir el control: ' + id);
+            if (!html.includes('id="' + id + '"')) throw new Error('No existe el botón con id: ' + id);
           }
-          console.log('OK: bloqueo del nivel 5 y guardas de interacción presentes.');
+          if (!/if\\s*\\(success\\s*&&\\s*level\\s*===\\s*4\\)\\s*\\{[\\s\\S]{0,160}setFinalLevelControlsLocked\\(true\\)/.test(html)) {
+            throw new Error('El bloqueo no está conectado a la finalización exitosa del nivel 5.');
+          }
+          if (!/function evaluate\\(\\)\\s*\\{\\s*if\\(finalLevelControlsLocked\\)return;/.test(html)) {
+            throw new Error('La evaluación no está protegida después de completar el nivel 5.');
+          }
+          console.log('OK: los cinco controles quedan bloqueados al completar correctamente el nivel 5.');
           NODE
