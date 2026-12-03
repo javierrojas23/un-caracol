@@ -406,6 +406,19 @@ body.gameStarted .top{display:none}
  #check.review-glow,#dockCheck.review-glow{animation:none}
 }
 
+#levelSelectScreen{position:fixed;inset:0;z-index:3100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,35,52,.84);backdrop-filter:blur(9px)}
+#levelSelectScreen.show{display:flex}
+.levelSelectCard{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#fff;border-radius:24px;padding:clamp(20px,4vw,32px);text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);color:#29475a}
+.levelSelectCard h2{margin:0 0 8px;color:#286b91;font-size:clamp(1.35rem,4vw,1.8rem)}
+.levelSelectCard p{margin:0 0 18px;line-height:1.45}
+.levelSelectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.levelChoice{min-height:54px;border:0;border-radius:14px;padding:12px 10px;background:#168fb5;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 0 #126c8a;transition:filter .18s,transform .18s}
+.levelChoice:active{transform:translateY(2px)}
+.levelChoice.allLevelsChoice{background:#d5a52b;box-shadow:0 4px 0 #a77b18}
+#levelSelectBack{margin-top:16px;border:0;border-radius:12px;padding:10px 24px;background:#edf5fa;color:#245571;font-weight:800;cursor:pointer}
+#singleLevelHomeButton{display:none;flex:0 0 100%;pointer-events:auto;margin:5px auto 0;border:0;border-radius:12px;padding:10px 18px;background:#237b62;color:#fff;font-size:.95rem;font-weight:850;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+#completionHomeButton{display:none;background:#397a91}
+@media(max-width:420px){.levelSelectGrid{gap:9px}.levelChoice{min-height:50px;padding:10px 7px;font-size:.94rem}}
 </style></head><body><main>
 <header><h1>Un Caracol</h1><p>Aprendamos a dibujar la llave de sol · Cinco niveles</p></header>
 <section class="panel"><div class="mascot">
@@ -432,10 +445,11 @@ body.gameStarted .top{display:none}
   <div id="completionActions">
    <button type="button" id="restartActivity">Realizar la actividad nuevamente</button>
    <button type="button" id="watchSong">Ver video de la canción "Un Caracol"</button>
+   <button type="button" id="completionHomeButton">Volver al inicio</button>
   </div>
  </div>
 </div>
-<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"><img id="feedbackCaracol" src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol"><span id="feedbackText"></span></div>
+<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"><img id="feedbackCaracol" src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol"><span id="feedbackText"></span><button type="button" id="singleLevelHomeButton" class="singleLevelHomeButton">Volver al inicio</button></div>
 <div id="finalActions" aria-label="Opciones al finalizar la actividad" hidden></div>
 <div class="stage" id="drawingStage">
 <svg id="staff" viewBox="0 0 650 1934" preserveAspectRatio="none" aria-hidden="true">
@@ -465,9 +479,25 @@ body.gameStarted .top{display:none}
     <p class="startTip">Para avanzar en cada nivel necesitas alcanzar un porcentaje igual o superior al 80% del trazado.</p>
     <div class="startActions">
       <button type="button" id="viewTutorialButton">Cómo usar los controles</button>
-      <button type="button" id="startButton">Iniciar actividad</button>
+      <button type="button" id="startButton">Seleccionar niveles</button>
     </div>
   </div>
+</div>
+
+<div id="levelSelectScreen" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
+ <div class="levelSelectCard">
+  <h2 id="levelSelectTitle">Seleccionar niveles</h2>
+  <p>Elige el nivel que quieres practicar o realiza la actividad completa.</p>
+  <div class="levelSelectGrid">
+   <button type="button" class="levelChoice" data-level="0">Nivel 1</button>
+   <button type="button" class="levelChoice" data-level="1">Nivel 2</button>
+   <button type="button" class="levelChoice" data-level="2">Nivel 3</button>
+   <button type="button" class="levelChoice" data-level="3">Nivel 4</button>
+   <button type="button" class="levelChoice" data-level="4">Nivel 5</button>
+   <button type="button" class="levelChoice allLevelsChoice" data-level="all">Todos los niveles</button>
+  </div>
+  <button type="button" id="levelSelectBack">Volver</button>
+ </div>
 </div>
 
 <div id="tutorialScreen" role="dialog" aria-modal="true" aria-label="Tutorial de controles">
@@ -528,6 +558,7 @@ body.gameStarted .top{display:none}
 
 document.getElementById('restartActivity').addEventListener('click',()=>{
  document.getElementById('finalActions').classList.remove('show');
+ currentRunMode='all';
  unlocked=0;score=0;tries=0;
  document.getElementById('score').textContent=score;
  document.getElementById('tries').textContent=tries;
@@ -537,11 +568,49 @@ document.getElementById('restartActivity').addEventListener('click',()=>{
 document.getElementById('watchSong').addEventListener('click',()=>{
  window.open('https://youtu.be/74WnIgLEBK0?si=RT9btD32zHzlXn2q','_blank','noopener');
 });
-document.getElementById('startButton').addEventListener('click',()=>{
+function openLevelSelection(){
  document.getElementById('startScreen').classList.add('dismissed');
  document.body.classList.add('gameStarted');
- showLevelIntro(0);
+ document.getElementById('levelSelectScreen').classList.add('show');
+}
+function beginSelectedRun(mode,selectedLevel){
+ currentRunMode=mode;
+ score=0;tries=0;unlocked=0;
+ document.getElementById('score').textContent=score;
+ document.getElementById('tries').textContent=tries;
+ document.getElementById('levelSelectScreen').classList.remove('show');
+ document.getElementById('startScreen').classList.add('dismissed');
+ document.body.classList.add('gameStarted');
+ document.getElementById('next').style.display=mode==='single'?'none':'';
+ document.getElementById('dockNext').style.display=mode==='single'?'none':'';
+ makeLevels();
+ showLevelIntro(selectedLevel);
+}
+function returnToStart(){
+ document.getElementById('levelSelectScreen').classList.remove('show');
+ document.getElementById('levelIntro').classList.remove('show');
+ document.body.classList.remove('levelIntroOpen','gameStarted');
+ document.getElementById('startScreen').classList.remove('dismissed');
+ document.getElementById('feedbackOverlay').classList.remove('show','success');
+ document.getElementById('completionOverlay').classList.remove('show');
+ document.getElementById('singleLevelHomeButton').style.display='none';
+ document.getElementById('completionHomeButton').style.display='none';
+ window.scrollTo({top:0,behavior:'instant'});
+}
+document.getElementById('startButton').addEventListener('click',openLevelSelection);
+document.getElementById('levelSelectBack').addEventListener('click',()=>{
+ document.getElementById('levelSelectScreen').classList.remove('show');
+ document.getElementById('startScreen').classList.remove('dismissed');
+ document.body.classList.remove('gameStarted');
 });
+document.querySelectorAll('.levelChoice').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const choice=button.dataset.level;
+  beginSelectedRun(choice==='all'?'all':'single',choice==='all'?0:Number(choice));
+ });
+});
+document.getElementById('singleLevelHomeButton').addEventListener('click',returnToStart);
+document.getElementById('completionHomeButton').addEventListener('click',returnToStart);
 const tutorialScreen=document.getElementById('tutorialScreen');
 const tutorialImage=document.getElementById('tutorialImage');
 const tutorialQuery=window.matchMedia('(max-width:700px)');
@@ -601,6 +670,7 @@ const desc=[
 "¡Reto final! Dibuja toda la llave de sol siguiendo los puntos, desde el inicio hasta el final, sin levantar el dedo ni soltar el mouse."
 ];
 let level=0,score=0,tries=0,unlocked=0,drawing=false,done=false,last=null,points=[];
+let currentRunMode="all";
 function syncProgressHud(){
  document.getElementById('hudLevel').textContent=(level+1)+' / 5';
  document.getElementById('hudScore').textContent=score;
@@ -659,7 +729,7 @@ document.getElementById('beginLevel').addEventListener('click',()=>{
  centerActivityView();
 });
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
-function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
+function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');document.getElementById('singleLevelHomeButton').style.display='none';document.getElementById('completionHomeButton').style.display='none';level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
 img.onload=()=>{
   const off=document.createElement('canvas');off.width=650;off.height=1934;
@@ -743,9 +813,11 @@ function showFeedback(message,success=false){
  const box=document.getElementById('feedbackOverlay');
  const completion=document.getElementById('completionOverlay');
  document.getElementById('message').textContent=message;
+ document.getElementById('singleLevelHomeButton').style.display=(success && currentRunMode==='single' && level<4)?'block':'none';
+ document.getElementById('completionHomeButton').style.display=(success && currentRunMode==='single' && level===4)?'block':'none';
  if(success && level===4){
   box.classList.remove('show');
-  document.getElementById('completionMessage').querySelector('.completionText').textContent=message;
+  document.getElementById('completionMessage').querySelector('.completionText').textContent=currentRunMode==='single'?'¡Felicitaciones! Has completado el nivel 5.':'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.';
   completion.classList.add('show');
  }else{
   completion.classList.remove('show');
@@ -846,9 +918,12 @@ function evaluate(){
    done=true;unlocked=Math.max(unlocked,level+1);
    showFeedback(level===4?'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.':'¡Muy bien! Has completado este movimiento.',true);
    if(level===4)document.getElementById('finalActions').classList.add('show');
-   document.getElementById('next').disabled=level===4;
-   document.getElementById('dockNext').disabled=level===4;
-   if(level<4){document.getElementById('next').disabled=false;document.getElementById('dockNext').disabled=false;}
+   document.getElementById('next').disabled=level===4 || currentRunMode==='single';
+   document.getElementById('dockNext').disabled=level===4 || currentRunMode==='single';
+   if(level<4 && currentRunMode==='all'){
+    document.getElementById('next').disabled=false;
+    document.getElementById('dockNext').disabled=false;
+   }
    makeLevels();
  }else{
    if(level===4){document.getElementById('check').classList.remove('review-glow');document.getElementById('dockCheck').classList.remove('review-glow');}
