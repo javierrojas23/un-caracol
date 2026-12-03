@@ -113,9 +113,14 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
 #tutorialScreen.active{display:flex}
 .tutorialCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:min(1100px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:0}
 #tutorialPicture{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:calc(100dvh - 88px)}
-#tutorialPicture img{display:none;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
-@media(min-width:701px){#tutorialImageDesktop{display:block}}
-@media(max-width:700px){#tutorialImageMobile{display:block}}
+/* Ninguna imagen de ayuda se muestra hasta que el navegador haya
+   evaluado el breakpoint y marcado explícitamente el dispositivo. */
+#tutorialPicture{display:none!important}
+#tutorialPicture img{display:none!important;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
+#tutorialPicture[data-device="desktop"]{display:flex!important}
+#tutorialPicture[data-device="desktop"] #tutorialImageDesktop{display:block!important}
+#tutorialPicture[data-device="mobile"]{display:flex!important}
+#tutorialPicture[data-device="mobile"] #tutorialImageMobile{display:block!important}
 #tutorialBackButton{flex:0 0 auto;border:0;border-radius:13px;padding:11px 28px;background:#237b62;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 @media(max-width:700px){
  .startActions{flex-direction:column;gap:9px}
@@ -613,6 +618,11 @@ document.getElementById('singleLevelHomeButton').addEventListener('click',return
 document.getElementById('completionHomeButton').addEventListener('click',returnToStart);
 const tutorialScreen=document.getElementById('tutorialScreen');
 function openTutorial(){
+  // Resolver dispositivo antes de hacer visible el diálogo. El atributo
+  // controla tanto la imagen como el contenedor, evitando un frame inicial.
+  const tutorialPicture=document.getElementById('tutorialPicture');
+  const isMobile=window.matchMedia('(max-width:700px)').matches;
+  tutorialPicture.dataset.device=isMobile?'mobile':'desktop';
   document.getElementById('startScreen').classList.add('dismissed');
   tutorialScreen.classList.add('active');
   document.getElementById('tutorialBackButton').focus();
