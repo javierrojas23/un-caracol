@@ -18,6 +18,7 @@ h2{margin:8px 0 4px;font-size:1.25rem}.instruction{margin:4px 0 12px;color:#5571
 .controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
 button.action{border:0;border-radius:13px;padding:12px 17px;font-weight:800;font-size:1rem;background:var(--blue);color:white;cursor:pointer;box-shadow:0 3px 0 #194c6b}
 button.secondary{background:#edf5fa;color:#245571;box-shadow:0 3px 0 #d2e1e9}button:disabled{opacity:.4;cursor:not-allowed}
+button.final-level-locked{opacity:.28!important;filter:grayscale(.85);cursor:not-allowed!important;pointer-events:none!important}
 #message{text-align:center;min-height:28px;font-weight:750;margin:10px 0 5px}.meter{height:10px;background:#e6edf1;border-radius:20px;overflow:hidden}.meter>div{height:100%;width:0;background:#42a77c;transition:width .15s}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#60798a;font-size:.9rem;margin-top:7px}
 .small{font-size:.88rem;color:#60798a;line-height:1.5}.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.84rem;color:#5b7485;margin:8px}
@@ -831,17 +832,33 @@ function calculateCoverage(){
  return Math.round(hits/Math.max(1,samples.length)*100);
 }
 let finalLevelControlsLocked=false;
+const finalLevelControlIds=['clear','dockClear','fitMinus','fitPlus','fitReset'];
 function setFinalLevelControlsLocked(locked){
  finalLevelControlsLocked=Boolean(locked);
- ['clear','dockClear','fitMinus','fitPlus','fitReset'].forEach(id=>{
+ finalLevelControlIds.forEach(id=>{
   const control=document.getElementById(id);
-  if(control){
-   control.disabled=finalLevelControlsLocked;
-   control.setAttribute('aria-disabled',String(finalLevelControlsLocked));
-   control.classList.toggle('final-level-locked',finalLevelControlsLocked);
-  }
+  if(!control)return;
+  control.disabled=finalLevelControlsLocked;
+  control.setAttribute('aria-disabled',String(finalLevelControlsLocked));
+  control.classList.toggle('final-level-locked',finalLevelControlsLocked);
+  control.title=finalLevelControlsLocked
+   ? 'Control bloqueado: has completado el nivel 5.'
+   : '';
  });
 }
+// Respaldo de seguridad: impide ejecutar estas acciones incluso si algún
+// navegador o script externo intenta activar programáticamente los controles.
+finalLevelControlIds.forEach(id=>{
+ const control=document.getElementById(id);
+ if(control){
+  control.addEventListener('click',event=>{
+   if(finalLevelControlsLocked){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+   }
+  },true);
+ }
+});
 function showFeedback(message,success=false){
  const box=document.getElementById('feedbackOverlay');
  const completion=document.getElementById('completionOverlay');
@@ -936,6 +953,7 @@ function launchConfetti(){
 }
 
 function evaluate(){
+ if(finalLevelControlsLocked)return;
  if(points.length<15){showFeedback('Tu trazo es muy corto. Inténtalo siguiendo toda la guía.');return}
  tries++;document.getElementById('tries').textContent=tries;syncProgressHud();
  if(!guidePoints.length){showFeedback('La guía todavía se está cargando. Espera un momento.');return}
