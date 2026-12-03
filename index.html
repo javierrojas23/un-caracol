@@ -830,10 +830,16 @@ function calculateCoverage(){
  }
  return Math.round(hits/Math.max(1,samples.length)*100);
 }
+let finalLevelControlsLocked=false;
 function setFinalLevelControlsLocked(locked){
+ finalLevelControlsLocked=Boolean(locked);
  ['clear','dockClear','fitMinus','fitPlus','fitReset'].forEach(id=>{
   const control=document.getElementById(id);
-  if(control)control.disabled=locked;
+  if(control){
+   control.disabled=finalLevelControlsLocked;
+   control.setAttribute('aria-disabled',String(finalLevelControlsLocked));
+   control.classList.toggle('final-level-locked',finalLevelControlsLocked);
+  }
  });
 }
 function showFeedback(message,success=false){
@@ -962,12 +968,12 @@ function evaluate(){
  }
 }
 document.getElementById('check').onclick=evaluate;
-document.getElementById('clear').onclick=()=>{document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('check').classList.remove('review-glow');document.getElementById('dockCheck').classList.remove('review-glow');document.getElementById('finalActions').classList.remove('show');points=[];drawing=false;stopPencilAudio();document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);done=false;document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('message').textContent='Inténtalo otra vez. Comienza en el punto negro.';document.getElementById('next').disabled=true};
+document.getElementById('clear').onclick=()=>{if(finalLevelControlsLocked)return;document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('check').classList.remove('review-glow');document.getElementById('dockCheck').classList.remove('review-glow');document.getElementById('finalActions').classList.remove('show');points=[];drawing=false;stopPencilAudio();document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);done=false;document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('message').textContent='Inténtalo otra vez. Comienza en el punto negro.';document.getElementById('next').disabled=true};
 document.getElementById('next').onclick=()=>{if(level<4&&level<unlocked)showLevelIntro(level+1);else if(level===4&&done)document.getElementById('message').textContent='¡Misión cumplida! Has construido la llave de sol.'};
 
 
 const dockControls=document.getElementById('dockControls');
-document.getElementById('dockClear').addEventListener('click',()=>document.getElementById('clear').click());
+document.getElementById('dockClear').addEventListener('click',()=>{if(!finalLevelControlsLocked)document.getElementById('clear').click()});
 document.getElementById('dockCheck').addEventListener('click',()=>document.getElementById('check').click());
 document.getElementById('dockNext').addEventListener('click',()=>document.getElementById('next').click());
 const pagePosition=document.getElementById('pagePosition');
@@ -988,9 +994,9 @@ const defaultFitPercent=60;
 let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
 function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
-document.getElementById('fitMinus').addEventListener('click',()=>{fitPercent=Math.max(50,fitPercent-10);applyFit()});
-document.getElementById('fitPlus').addEventListener('click',()=>{fitPercent=Math.min(100,fitPercent+10);applyFit()});
-document.getElementById('fitReset').addEventListener('click',()=>{fitPercent=defaultFitPercent;applyFit()});
+document.getElementById('fitMinus').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=Math.max(50,fitPercent-10);applyFit()});
+document.getElementById('fitPlus').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=Math.min(100,fitPercent+10);applyFit()});
+document.getElementById('fitReset').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=defaultFitPercent;applyFit()});
 applyFit();
 
 makeLevels();
