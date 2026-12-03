@@ -750,7 +750,7 @@ document.getElementById('beginLevel').addEventListener('click',()=>{
  centerActivityView();
 });
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
-function loadLevel(n){document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');document.getElementById('singleLevelHomeButton').style.display='none';document.getElementById('completionHomeButton').style.display='none';level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
+function loadLevel(n){setFinalLevelControlsLocked(false);document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');document.getElementById('singleLevelHomeButton').style.display='none';document.getElementById('completionHomeButton').style.display='none';level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
 img.onload=()=>{
   const off=document.createElement('canvas');off.width=650;off.height=1934;
@@ -830,6 +830,12 @@ function calculateCoverage(){
  }
  return Math.round(hits/Math.max(1,samples.length)*100);
 }
+function setFinalLevelControlsLocked(locked){
+ ['clear','dockClear','fitMinus','fitPlus','fitReset'].forEach(id=>{
+  const control=document.getElementById(id);
+  if(control)control.disabled=locked;
+ });
+}
 function showFeedback(message,success=false){
  const box=document.getElementById('feedbackOverlay');
  const completion=document.getElementById('completionOverlay');
@@ -837,6 +843,7 @@ function showFeedback(message,success=false){
  document.getElementById('singleLevelHomeButton').style.display=(success && currentRunMode==='single' && level<4)?'block':'none';
  document.getElementById('completionHomeButton').style.display='none';
  if(success && level===4){
+  setFinalLevelControlsLocked(true);
   box.classList.remove('show');
   document.getElementById('completionMessage').querySelector('.completionText').textContent=currentRunMode==='single'?'¡Felicitaciones! Has completado el nivel 5.':'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.';
   completion.classList.add('show');
