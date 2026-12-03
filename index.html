@@ -112,6 +112,7 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
 #tutorialScreen{display:none;position:fixed;inset:0;z-index:3200;align-items:center;justify-content:center;padding:12px;background:rgba(12,35,52,.90);backdrop-filter:blur(8px)}
 #tutorialScreen.active{display:flex}
 .tutorialCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:min(1100px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:0}
+#tutorialPicture{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:calc(100dvh - 88px)}
 #tutorialImage{display:block;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
 #tutorialBackButton{flex:0 0 auto;border:0;border-radius:13px;padding:11px 28px;background:#237b62;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 @media(max-width:700px){
@@ -119,6 +120,7 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
  .startActions button{width:100%;min-width:0}
  #tutorialScreen{padding:8px}
  .tutorialCard{height:calc(100vh - 16px);height:calc(100dvh - 16px);gap:8px}
+ #tutorialPicture{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
  #tutorialImage{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
  #tutorialBackButton{padding:9px 24px;font-size:.95rem}
 }
@@ -503,7 +505,10 @@ body.gameStarted .top{display:none}
 
 <div id="tutorialScreen" role="dialog" aria-modal="true" aria-label="Tutorial de controles">
   <div class="tutorialCard">
-    <img id="tutorialImage" src="tutorial-movil.jpeg" alt="Tutorial de los controles de Un Caracol" />
+    <picture id="tutorialPicture">
+      <source media="(max-width:700px)" srcset="tutorial-movil.jpeg">
+      <img id="tutorialImage" src="tutorial-computador.png" alt="Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido." />
+    </picture>
     <button type="button" id="tutorialBackButton">← Volver</button>
   </div>
 </div>
@@ -609,7 +614,6 @@ const tutorialImage=document.getElementById('tutorialImage');
 const tutorialQuery=window.matchMedia('(max-width:700px)');
 function setTutorialImage(){
   const isMobile=tutorialQuery.matches;
-  tutorialImage.src=isMobile?'tutorial-movil.jpeg':'tutorial-computador.png';
   tutorialImage.alt=isMobile
     ?'Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido.'
     :'Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido.';
