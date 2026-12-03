@@ -72,8 +72,3 @@ No se autoriza su reproducción, copia, descarga, modificación, redistribución
 La actividad se encuentra disponible en:
 
 **https://javierrojas.cl/un-caracol/**
-
----
-
-*Documento de presentación del proyecto Un Caracol.  
-Javier Andrés Rojas Rojas – 2026.*
