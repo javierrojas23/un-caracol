@@ -2,7 +2,7 @@
 
 // Caché exclusiva de Un Caracol. Nunca elimina cachés de otros proyectos.
 const CACHE_PREFIX = 'un-caracol-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const SCOPE_URL = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE_URL.pathname;
 
@@ -20,7 +20,7 @@ const CORE_ASSETS = [
 
 // La mascota se copia localmente en el paquete experimental.
 // Si se ejecuta desde el repositorio sin esa copia, su ausencia no impide instalar.
-const OPTIONAL_ASSETS = ['./caracol-oton-al.png'];
+const OPTIONAL_ASSETS = ['https://i.postimg.cc/503Ntbwc/caracol-oton-al.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -30,8 +30,8 @@ self.addEventListener('install', event => {
     for (const path of OPTIONAL_ASSETS) {
       try {
         const url = new URL(path, SCOPE_URL).href;
-        const response = await fetch(url, { cache: 'reload' });
-        if (response.ok) await cache.put(url, response);
+        const response = await fetch(url, { cache: 'reload', mode: 'no-cors' });
+        if (response.ok || response.type === 'opaque') await cache.put(url, response);
       } catch (error) {
         // Recurso opcional: no debe impedir la instalación de la PWA.
       }
@@ -56,6 +56,27 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // La mascota se sirve desde un host externo. Se guarda como respuesta opaca
+  // para que también esté disponible cuando el dispositivo esté sin conexión.
+  if (url.href === 'https://i.postimg.cc/503Ntbwc/caracol-oton-al.png') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === 'opaque')) {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504, statusText: 'Mascota no disponible sin conexión' });
+      }
+    })());
+    return;
+  }
+
   if (url.origin !== SCOPE_URL.origin || !url.pathname.startsWith(SCOPE_PATH)) return;
 
   event.respondWith((async () => {
