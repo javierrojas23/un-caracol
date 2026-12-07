@@ -15,17 +15,23 @@ El HTML de juego, los niveles, las guías, el lienzo, el desplazamiento, el zoom
 
 ## Probar en macOS con Chrome
 
-1. Descomprime el ZIP.
+1. Descarga el ZIP de la rama `pwa-experimental` desde GitHub y descomprímelo.
 2. Abre Terminal y entra en la carpeta descomprimida (la que contiene `index.html`).
-3. Ejecuta:
+3. Ejecuta una vez el preparador para descargar la mascota y dejarla disponible sin conexión:
+
+```bash
+bash preparar-pwa.sh
+```
+
+4. Inicia el servidor local:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-4. En Chrome abre http://localhost:8000
-5. Espera unos segundos y recarga una vez para confirmar que el Service Worker quedó activo.
-6. En el menú de Chrome elige **Instalar Un Caracol** o **Guardar y compartir → Instalar página como aplicación**, según la versión del navegador.
+5. En Chrome abre http://localhost:8000
+6. Espera unos segundos y recarga una vez para confirmar que el Service Worker quedó activo.
+7. En el menú de Chrome elige **Instalar Un Caracol** o **Guardar y compartir → Instalar página como aplicación**, según la versión del navegador.
 
 No cierres Terminal mientras pruebas la aplicación.
 
@@ -60,6 +66,7 @@ En iPhone, una vez disponible esa dirección: Safari → Compartir → Agregar a
 - `pwa-register.js`
 - `icons/icon-192.png`
 - `icons/icon-512.png`
+- `preparar-pwa.sh` (descarga la mascota y cambia su referencia a un archivo local en esta copia experimental)
 
 ## Verificación
 
