@@ -5,7 +5,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Un Caracol">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Un Caracol — La llave de sol</title>
 <style>
 :root{--navy:#193b52;--blue:#286b91;--gold:#f3bf58;--mint:#dff4e8}
@@ -24,7 +25,6 @@ h2{margin:8px 0 4px;font-size:1.25rem}.instruction{margin:4px 0 12px;color:#5571
 .controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
 button.action{border:0;border-radius:13px;padding:12px 17px;font-weight:800;font-size:1rem;background:var(--blue);color:white;cursor:pointer;box-shadow:0 3px 0 #194c6b}
 button.secondary{background:#edf5fa;color:#245571;box-shadow:0 3px 0 #d2e1e9}button:disabled{opacity:.4;cursor:not-allowed}
-button.final-level-locked{opacity:.28!important;filter:grayscale(.85);cursor:not-allowed!important;pointer-events:none!important}
 #message{text-align:center;min-height:28px;font-weight:750;margin:10px 0 5px}.meter{height:10px;background:#e6edf1;border-radius:20px;overflow:hidden}.meter>div{height:100%;width:0;background:#42a77c;transition:width .15s}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#60798a;font-size:.9rem;margin-top:7px}
 .small{font-size:.88rem;color:#60798a;line-height:1.5}.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.84rem;color:#5b7485;margin:8px}
@@ -116,26 +116,25 @@ body.gameStarted main>header,body.gameStarted main>section.panel:first-of-type{d
 .startActions button{border:0;border-radius:14px;padding:13px 24px;min-width:190px;color:#fff;font-size:1.02rem;font-weight:850;cursor:pointer}
 #viewTutorialButton{background:#397a91}
 #startButton{margin-top:0}
+#levelSelectScreen{display:none;position:fixed;inset:0;z-index:3100;align-items:center;justify-content:center;padding:20px;background:rgba(12,35,52,.84);backdrop-filter:blur(8px)}
+#levelSelectScreen.active{display:flex}
+.levelSelectCard{width:min(560px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;padding:clamp(22px,5vw,38px);text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);color:#29475a}
+.levelSelectCard h2{margin:0 0 8px;color:#397a91}
+.levelSelectCard p{margin:0 0 18px;line-height:1.45}
+.levelSelectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.levelSelectGrid button{border:0;border-radius:14px;padding:14px 10px;min-height:54px;background:#397a91;color:#fff;font-size:1rem;font-weight:850;cursor:pointer}
+.levelSelectGrid button:last-child{background:#237b62}
 #tutorialScreen{display:none;position:fixed;inset:0;z-index:3200;align-items:center;justify-content:center;padding:12px;background:rgba(12,35,52,.90);backdrop-filter:blur(8px)}
 #tutorialScreen.active{display:flex}
 .tutorialCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:min(1100px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:0}
-#tutorialPicture{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:calc(100dvh - 88px)}
-/* Ninguna imagen de ayuda se muestra hasta que el navegador haya
-   evaluado el breakpoint y marcado explícitamente el dispositivo. */
-#tutorialPicture{display:none!important}
-#tutorialPicture img{display:none!important;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
-#tutorialPicture[data-device="desktop"]{display:flex!important}
-#tutorialPicture[data-device="desktop"] #tutorialImageDesktop{display:block!important}
-#tutorialPicture[data-device="mobile"]{display:flex!important}
-#tutorialPicture[data-device="mobile"] #tutorialImageMobile{display:block!important}
+#tutorialImage{display:block;max-width:100%;max-height:calc(100dvh - 88px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28)}
 #tutorialBackButton{flex:0 0 auto;border:0;border-radius:13px;padding:11px 28px;background:#237b62;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 @media(max-width:700px){
  .startActions{flex-direction:column;gap:9px}
  .startActions button{width:100%;min-width:0}
  #tutorialScreen{padding:8px}
  .tutorialCard{height:calc(100vh - 16px);height:calc(100dvh - 16px);gap:8px}
- #tutorialPicture{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
- #tutorialPicture img{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
+ #tutorialImage{max-width:calc(100vw - 16px);max-height:calc(100dvh - 76px)}
  #tutorialBackButton{padding:9px 24px;font-size:.95rem}
 }
 
@@ -173,7 +172,8 @@ body{padding-bottom:170px}
 @media(max-width:600px){
  #desktopDock .fitTools{display:flex!important;justify-content:center;align-items:center;gap:8px;margin:0 auto 5px}
 }
-\n
+
+
 /* Ventana de orientación previa a cada nivel */
 #levelIntro{position:fixed;inset:0;z-index:2900;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,35,52,.78);backdrop-filter:blur(8px)}
 #levelIntro.show{display:flex}
@@ -196,6 +196,10 @@ body{padding-bottom:170px}
 #finalActions #watchSong{background:#315d7a}
 @media(max-width:600px){#finalActions{top:calc(50% + 52px);width:90%}#finalActions button{padding:10px 11px}}
 
+
+/* Icono de YouTube en el botón del video final */
+#completionActions #watchSong{display:flex;align-items:center;justify-content:center;gap:10px}
+#completionActions #watchSong .youtubeLogo{width:25px;height:25px;flex:0 0 25px;display:block}
 
 /* Corrección: la orientación del nivel debe cubrir toda la interfaz del juego */
 #levelIntro{
@@ -346,6 +350,10 @@ body.gameStarted .top{display:none}
  z-index:3100!important;box-sizing:border-box;
 }
 #feedbackOverlay:not(.show){display:none!important}
+#feedbackOverlay[hidden]{display:none!important}
+/* Ocultación prioritaria: los estilos flex de successTip/helpTip no deben reabrir el mensaje */
+#feedbackOverlay:not(.show).successTip,#feedbackOverlay:not(.show).helpTip{display:none!important}
+#feedbackOverlay .returnHomeButton{display:block;pointer-events:auto;width:100%;margin:14px auto 0;padding:11px 16px;border:0;border-radius:12px;background:#237b62;color:#fff;font-size:.95rem;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.16)}
 /* Mensaje y acciones finales: un solo bloque centrado respecto de la ventana */
 #completionOverlay{
  position:fixed;inset:0;z-index:3200;display:none;
@@ -362,18 +370,11 @@ body.gameStarted .top{display:none}
  pointer-events:none;
 }
 #completionMessage{
- display:flex;align-items:center;justify-content:center;gap:14px;
- padding:18px 22px;border:2px solid #286b91;border-radius:18px;
- background:#eff8fd;color:#193b52;text-align:center;
+ display:block;padding:18px 22px;border-radius:18px;
+ background:rgba(29,119,83,.97);color:#fff;text-align:center;
  font-size:clamp(1rem,2.5vw,1.25rem);font-weight:850;line-height:1.4;
- box-shadow:0 10px 32px rgba(0,0,0,.16);
+ box-shadow:0 10px 32px rgba(0,0,0,.24);
 }
-#completionMessage img{
- flex:0 0 auto;width:82px;height:76px;object-fit:contain;
- transform:scaleX(-1);
-}
-#completionMessage .completionText{flex:1;min-width:0}
-
 #completionActions{
  display:flex;flex-direction:column;gap:10px;pointer-events:auto;
 }
@@ -388,73 +389,99 @@ body.gameStarted .top{display:none}
 @media(max-width:600px){
  #completionOverlay{padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
  #completionOverlay .completionCard{width:min(560px,92vw);gap:12px}
- #completionMessage{padding:14px 13px;gap:9px;font-size:1rem}
- #completionMessage img{width:62px;height:60px}
+ #completionMessage{padding:16px 17px;font-size:1rem}
  #completionActions button{padding:13px 12px;font-size:.95rem}
  #feedbackOverlay{width:88vw!important;padding:13px!important;font-size:.9rem!important}
 }
 
 
-/* Felicitación con la identidad visual del consejo del caracol */
-#feedbackOverlay.success{
- display:flex!important;align-items:center;justify-content:center;gap:12px;
- background:#dff3ff!important;color:#174d70!important;
- border:2px solid #286b91!important;text-align:left!important;
+/* Felicitación final con la misma identidad visual del consejo del caracol */
+#completionMessage{
+ display:flex;align-items:center;gap:12px;text-align:left;
+ background:#eff8fd!important;color:#234d66!important;
+ border:2px solid #9ac9dc;box-shadow:0 8px 28px rgba(0,0,0,.22);
 }
-#feedbackOverlay #feedbackCaracol{display:none;width:76px;height:70px;flex:0 0 auto;object-fit:contain}
-#feedbackOverlay.success #feedbackCaracol{display:block}
-#feedbackOverlay #feedbackText{display:block;min-width:0}
+#completionMessage img{
+ width:76px;height:72px;object-fit:contain;flex:0 0 auto;
+ transform:scaleX(-1);
+}
+#completionMessage .completionCopy{
+ font-size:clamp(.9rem,2vw,1.05rem);font-weight:850;line-height:1.4;
+}
 @media(max-width:600px){
- #feedbackOverlay.success{gap:8px;padding:12px!important;text-align:left!important}
- #feedbackOverlay #feedbackCaracol{width:58px;height:56px}
+ #completionMessage{gap:8px;padding:13px!important;font-size:.9rem}
+ #completionMessage img{width:58px;height:58px}
+ #completionMessage .completionCopy{font-size:.9rem}
 }
 
-/* Glow de confirmación del botón Revisar: solo para el nivel 5 aprobado. */
-#check.review-glow,#dockCheck.review-glow{
- animation:reviewButtonGlow 1.35s ease-in-out infinite;
- box-shadow:0 0 0 3px rgba(91,190,235,.22),0 0 13px 4px rgba(66,174,226,.78),0 0 25px 8px rgba(66,174,226,.42);
+/* Ayuda amable cuando el estudiante aún no alcanza el 80% */
+#feedbackOverlay.helpTip{display:flex!important;align-items:center;gap:12px;text-align:left;background:#eff8fd;color:#234d66;border:2px solid #9ac9dc;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+#feedbackOverlay.helpTip img{width:76px;height:72px;object-fit:contain;flex:0 0 auto;transform:scaleX(-1)}
+#feedbackOverlay.helpTip .helpCopy{font-size:clamp(.82rem,2vw,1rem);font-weight:800;line-height:1.4}
+/* Felicitación con la misma identidad visual del consejo del caracol */
+#feedbackOverlay.successTip{display:flex!important;align-items:center;gap:12px;text-align:left;background:#eff8fd;color:#234d66;border:2px solid #9ac9dc;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+#feedbackOverlay.successTip img{width:76px;height:72px;object-fit:contain;flex:0 0 auto;transform:scaleX(-1)}
+#feedbackOverlay.successTip .successCopy{font-size:clamp(.9rem,2vw,1.05rem);font-weight:850;line-height:1.4}
+@media(max-width:600px){#feedbackOverlay.successTip{gap:8px;padding:10px!important}#feedbackOverlay.successTip img{width:58px;height:58px}}
+#fitPlus.zoomNudge,#clear.clearNudge,#dockClear.clearNudge{animation:zoomNudgeBeat 1.15s ease-in-out infinite;border-color:#e5a92f!important;background:#fff3d5!important;color:#8b5b00!important}
+@keyframes zoomNudgeBeat{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(243,191,88,.2),0 0 8px 2px rgba(243,191,88,.5)}50%{transform:scale(1.16);box-shadow:0 0 0 5px rgba(243,191,88,.36),0 0 20px 9px rgba(243,191,88,.95)}}
+@media(max-width:600px){#feedbackOverlay.helpTip{gap:8px;padding:10px!important}#feedbackOverlay.helpTip img{width:58px;height:58px}}
+
+/* Glow dinámico del botón Siguiente: mismo pulso y movimiento que los controles celestes */
+#next.nextGlow,#dockNext.nextGlow{animation:nextGlowPulse 1.15s ease-in-out infinite;box-shadow:0 0 0 2px rgba(66,167,124,.22),0 0 10px 3px rgba(66,167,124,.58),0 0 20px 7px rgba(66,167,124,.32)!important;filter:brightness(1.08)}
+@keyframes nextGlowPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(66,167,124,.22),0 0 10px 3px rgba(66,167,124,.58),0 0 20px 7px rgba(66,167,124,.32)!important;filter:brightness(1.04)}50%{transform:scale(1.16);box-shadow:0 0 0 5px rgba(66,167,124,.34),0 0 19px 8px rgba(66,167,124,.92),0 0 30px 12px rgba(66,167,124,.48)!important;filter:brightness(1.18)}}
+
+/* Glow dinámico del botón Revisar: mismo pulso y movimiento que los controles celestes */
+#check.checkGlow,#dockCheck.checkGlow{animation:checkGlowPulse 1.15s ease-in-out infinite;box-shadow:0 0 0 2px rgba(66,167,124,.22),0 0 10px 3px rgba(66,167,124,.58),0 0 20px 7px rgba(66,167,124,.32)!important;filter:brightness(1.08)}
+@keyframes checkGlowPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(66,167,124,.22),0 0 10px 3px rgba(66,167,124,.58),0 0 20px 7px rgba(66,167,124,.32)!important;filter:brightness(1.04)}50%{transform:scale(1.16);box-shadow:0 0 0 5px rgba(66,167,124,.34),0 0 19px 8px rgba(66,167,124,.92),0 0 30px 12px rgba(66,167,124,.48)!important;filter:brightness(1.18)}}
+
+/* Marco celeste luminoso de la felicitación final: la luz queda contenida en el borde */
+#completionMessage.completionGlow{
+ position:relative;
+ isolation:isolate;
+ animation:none!important;
+ box-shadow:none!important;
+ filter:none!important;
 }
-@keyframes reviewButtonGlow{
- 0%,100%{filter:brightness(1);box-shadow:0 0 0 2px rgba(91,190,235,.18),0 0 9px 3px rgba(66,174,226,.58),0 0 17px 5px rgba(66,174,226,.28)}
- 50%{filter:brightness(1.14);box-shadow:0 0 0 4px rgba(91,190,235,.32),0 0 17px 6px rgba(66,174,226,.95),0 0 31px 11px rgba(66,174,226,.55)}
+#completionMessage.completionGlow::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ box-sizing:border-box;
+ border:3px solid rgba(133,207,228,.78);
+ border-radius:inherit;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.82),inset 0 0 7px 2px rgba(116,205,230,.48);
+ pointer-events:none;
+ animation:completionFramePulse 1.15s ease-in-out infinite;
 }
-@media(prefers-reduced-motion:reduce){
- #check.review-glow,#dockCheck.review-glow{animation:none}
+@keyframes completionFramePulse{
+ 0%,100%{
+  border-color:rgba(133,207,228,.72);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.72),inset 0 0 6px 1px rgba(116,205,230,.38);
+ }
+ 50%{
+  border-color:rgba(91,190,222,1);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.96),inset 0 0 10px 3px rgba(116,205,230,.66);
+ }
 }
 
-#levelSelectScreen{position:fixed;inset:0;z-index:3100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,35,52,.84);backdrop-filter:blur(9px)}
-#levelSelectScreen.show{display:flex}
-.levelSelectCard{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#fff;border-radius:24px;padding:clamp(20px,4vw,32px);text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);color:#29475a}
-.levelSelectCard h2{margin:0 0 8px;color:#286b91;font-size:clamp(1.35rem,4vw,1.8rem)}
-.levelSelectCard p{margin:0 0 18px;line-height:1.45}
-.levelSelectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.levelChoice{min-height:54px;border:0;border-radius:14px;padding:12px 10px;background:#168fb5;color:#fff;font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 4px 0 #126c8a;transition:filter .18s,transform .18s}
-.levelChoice:active{transform:translateY(2px)}
-.levelChoice.allLevelsChoice{background:#d5a52b;box-shadow:0 4px 0 #a77b18}
-#levelSelectBack{margin-top:16px;border:0;border-radius:12px;padding:10px 24px;background:#edf5fa;color:#245571;font-weight:800;cursor:pointer}
-#feedbackOverlay.success{flex-wrap:wrap}
-#singleLevelHomeButton{display:none;flex:0 0 100%;pointer-events:auto;margin:5px auto 0;border:0;border-radius:12px;padding:10px 18px;background:#237b62;color:#fff;font-size:.95rem;font-weight:850;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.16)}
-#completionHomeButton{display:none;background:#397a91}
-@media(max-width:420px){.levelSelectGrid{gap:9px}.levelChoice{min-height:50px;padding:10px 7px;font-size:.94rem}}
 
-/* Aviso de autoría y licencia: solo en la pantalla de bienvenida */
-#startScreen{padding:12px}
-.startCard{max-height:94vh;max-height:94dvh;padding:clamp(16px,3.5vw,28px)}
-.startArtwork{max-height:22vh;margin-bottom:7px}
-.startCard h2{margin:3px 0 12px}
-.startCard p{font-size:.94rem;line-height:1.4}
-#startLegalFooter{max-width:490px;margin:15px auto 0;padding-top:10px;border-top:1px solid #e1eaf0;color:#687d8b;font-size:.68rem;line-height:1.35}
-#startLegalFooter p{margin:4px 0;font-size:inherit;line-height:inherit}
-#startLegalFooter a{color:#286b91;font-weight:750;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:700px){
- .startCard{padding:15px 14px;border-radius:19px}
- .startArtwork{max-height:18vh;max-width:min(170px,45vw);margin-bottom:5px}
- .startCard h1{font-size:1.8rem}
- .startCard h2{font-size:1rem;margin:2px 0 8px}
- .startCard p{font-size:.84rem;line-height:1.32;margin:7px 0}
- .startActions{gap:8px;margin-top:9px}
- .startActions button{padding:10px 16px;font-size:.92rem}
- #startLegalFooter{margin-top:10px;padding-top:8px;font-size:.61rem;line-height:1.3}
+/* Aviso de derechos y apoyo: solo en la pantalla de bienvenida */
+.startLegalFooter{
+  max-width:500px;margin:15px auto 0;padding-top:10px;
+  border-top:1px solid #e3edf2;color:#647b89;
+  font-size:.68rem;line-height:1.45;text-align:center;
+}
+.startLegalFooter p{margin:4px 0;font-size:inherit;line-height:inherit}
+.startLegalFooter a{color:#286b91;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+.startCard{max-height:94vh;max-height:94dvh;padding:clamp(18px,4vw,30px)}
+.startArtwork{max-width:min(200px,54vw);max-height:25vh}
+@media(max-width:600px){
+ .startLegalFooter{font-size:.61rem;line-height:1.4;margin-top:11px;padding-top:8px}
+ .startCard{padding:16px 15px}
+ .startArtwork{max-width:min(170px,48vw);max-height:21vh;margin-bottom:7px}
+ .startCard h2{margin-bottom:12px}
+ .startCard p{font-size:.92rem;line-height:1.42}
 }
 
 </style></head><body><main>
@@ -476,18 +503,14 @@ body.gameStarted .top{display:none}
 </div>
 <div id="completionOverlay" aria-live="polite">
  <div class="completionCard">
-  <div id="completionMessage">
-   <img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol">
-   <span class="completionText"></span>
-  </div>
+  <div id="completionMessage"></div>
   <div id="completionActions">
    <button type="button" id="restartActivity">Volver al inicio</button>
-   <button type="button" id="watchSong">Ver video de la canción "Un Caracol"</button>
-   <button type="button" id="completionHomeButton">Volver al inicio</button>
+   <button type="button" id="watchSong"><svg class="youtubeLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.9 6.3-3.9-6.3-3.9z"/></svg><span>Ver video de la canción "Un Caracol"</span></button>
   </div>
  </div>
 </div>
-<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"><img id="feedbackCaracol" src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol"><span id="feedbackText"></span><button type="button" id="singleLevelHomeButton" class="singleLevelHomeButton">Volver al inicio</button></div>
+<div class="stagewrap"><div id="feedbackOverlay" aria-live="polite"></div>
 <div id="finalActions" aria-label="Opciones al finalizar la actividad" hidden></div>
 <div class="stage" id="drawingStage">
 <svg id="staff" viewBox="0 0 650 1934" preserveAspectRatio="none" aria-hidden="true">
@@ -517,38 +540,35 @@ body.gameStarted .top{display:none}
     <p class="startTip">Para avanzar en cada nivel necesitas alcanzar un porcentaje igual o superior al 80% del trazado.</p>
     <div class="startActions">
       <button type="button" id="viewTutorialButton">Cómo usar los controles</button>
-      <button type="button" id="startButton">Seleccionar niveles</button>
+      <button type="button" id="startButton">Iniciar actividad</button>
     </div>
-    <footer id="startLegalFooter">
+
+    <div class="startLegalFooter" aria-label="Información legal y apoyo al proyecto">
       <p>© 2026 Javier Andrés Rojas Rojas. Todos los derechos reservados.</p>
       <p>Uso libre y gratuito exclusivamente a través de <a href="https://javierrojas.cl" target="_blank" rel="noopener noreferrer">javierrojas.cl</a>. Protegido por la Ley N° 17.336 sobre Propiedad Intelectual de Chile; prohibida su copia, descarga o alojamiento en sitios de terceros.</p>
-      <p>¿Te resultó útil esta actividad? Apoya este proyecto con una donación en <a href="https://ko-fi.com/javierrojas23" target="_blank" rel="noopener noreferrer">ko-fi.com/javierrojas23</a>.</p>
-    </footer>
+      <p>¿Te resultó útil esta actividad? Apoya este proyecto con una donación en <a href="https://ko-fi.com/javierrojas23" target="_blank" rel="noopener noreferrer">Ko-fi</a>.</p>
+    </div>
   </div>
 </div>
 
 <div id="levelSelectScreen" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
  <div class="levelSelectCard">
   <h2 id="levelSelectTitle">Seleccionar niveles</h2>
-  <p>Elige el nivel que quieres practicar o realiza la actividad completa.</p>
+  <p>Elige desde qué nivel quieres comenzar la actividad.</p>
   <div class="levelSelectGrid">
-   <button type="button" class="levelChoice" data-level="0">Nivel 1</button>
-   <button type="button" class="levelChoice" data-level="1">Nivel 2</button>
-   <button type="button" class="levelChoice" data-level="2">Nivel 3</button>
-   <button type="button" class="levelChoice" data-level="3">Nivel 4</button>
-   <button type="button" class="levelChoice" data-level="4">Nivel 5</button>
-   <button type="button" class="levelChoice allLevelsChoice" data-level="all">Todos los niveles</button>
+   <button type="button" data-start-level="0">Nivel 1</button>
+   <button type="button" data-start-level="1">Nivel 2</button>
+   <button type="button" data-start-level="2">Nivel 3</button>
+   <button type="button" data-start-level="3">Nivel 4</button>
+   <button type="button" data-start-level="4">Nivel 5</button>
+   <button type="button" data-start-level="all">Todos los niveles</button>
   </div>
-  <button type="button" id="levelSelectBack">Volver</button>
  </div>
 </div>
 
 <div id="tutorialScreen" role="dialog" aria-modal="true" aria-label="Tutorial de controles">
   <div class="tutorialCard">
-    <picture id="tutorialPicture">
-      <img id="tutorialImageDesktop" src="tutorial-computador.png" alt="Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido." />
-      <img id="tutorialImageMobile" src="tutorial-movil.jpeg" alt="Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido." />
-    </picture>
+    <img id="tutorialImage" src="./tutorial-movil.jpeg" alt="Tutorial de los controles de Un Caracol" />
     <button type="button" id="tutorialBackButton">← Volver</button>
   </div>
 </div>
@@ -602,60 +622,46 @@ body.gameStarted .top{display:none}
 
 // Presentación inicial y controles flotantes para pantallas grandes.
 
-document.getElementById('restartActivity').addEventListener('click',returnToStart);
+document.getElementById('restartActivity').addEventListener('click',returnToHome);
 document.getElementById('watchSong').addEventListener('click',()=>{
  window.open('https://youtu.be/74WnIgLEBK0?si=RT9btD32zHzlXn2q','_blank','noopener');
 });
-function openLevelSelection(){
+document.getElementById('startButton').addEventListener('click',()=>{
  document.getElementById('startScreen').classList.add('dismissed');
- document.body.classList.add('gameStarted');
- document.getElementById('levelSelectScreen').classList.add('show');
-}
-function beginSelectedRun(mode,selectedLevel){
- currentRunMode=mode;
- score=0;tries=0;unlocked=0;
- document.getElementById('score').textContent=score;
- document.getElementById('tries').textContent=tries;
- document.getElementById('levelSelectScreen').classList.remove('show');
- document.getElementById('startScreen').classList.add('dismissed');
- document.body.classList.add('gameStarted');
- document.getElementById('next').style.display=mode==='single'?'none':'';
- document.getElementById('dockNext').style.display=mode==='single'?'none':'';
- makeLevels();
- showLevelIntro(selectedLevel);
-}
-function returnToStart(){
- document.getElementById('levelSelectScreen').classList.remove('show');
- document.getElementById('levelIntro').classList.remove('show');
- document.body.classList.remove('levelIntroOpen','gameStarted');
- document.getElementById('startScreen').classList.remove('dismissed');
- document.getElementById('feedbackOverlay').classList.remove('show','success');
- document.getElementById('completionOverlay').classList.remove('show');
- document.getElementById('singleLevelHomeButton').style.display='none';
- document.getElementById('completionHomeButton').style.display='none';
- window.scrollTo({top:0,behavior:'instant'});
-}
-document.getElementById('startButton').addEventListener('click',openLevelSelection);
-document.getElementById('levelSelectBack').addEventListener('click',()=>{
- document.getElementById('levelSelectScreen').classList.remove('show');
- document.getElementById('startScreen').classList.remove('dismissed');
- document.body.classList.remove('gameStarted');
+ document.getElementById('levelSelectScreen').classList.add('active');
 });
-document.querySelectorAll('.levelChoice').forEach(button=>{
- button.addEventListener('click',()=>{
-  const choice=button.dataset.level;
-  beginSelectedRun(choice==='all'?'all':'single',choice==='all'?0:Number(choice));
- });
+function startSelectedLevel(selection){
+ document.getElementById('levelSelectScreen').classList.remove('active');
+ document.body.classList.add('gameStarted');
+ activityMode=selection==='all'?'all':'single';
+ if(selection==='all'){
+  level=0;unlocked=0;score=0;tries=0;
+  document.getElementById('score').textContent=score;
+  document.getElementById('tries').textContent=tries;
+  makeLevels();
+  showLevelIntro(0);
+  return;
+ }
+ const selected=Number(selection);
+ if(!Number.isInteger(selected)||selected<0||selected>4)return;
+ level=selected;
+ showLevelIntro(selected);
+}
+document.querySelectorAll('[data-start-level]').forEach(button=>{
+ button.addEventListener('click',()=>startSelectedLevel(button.dataset.startLevel));
 });
-document.getElementById('singleLevelHomeButton').addEventListener('click',returnToStart);
-document.getElementById('completionHomeButton').addEventListener('click',returnToStart);
 const tutorialScreen=document.getElementById('tutorialScreen');
+const tutorialImage=document.getElementById('tutorialImage');
+const tutorialQuery=window.matchMedia('(max-width:700px)');
+function setTutorialImage(){
+  const isMobile=tutorialQuery.matches;
+  tutorialImage.src=isMobile?'tutorial-movil.jpeg':'tutorial-computador.png';
+  tutorialImage.alt=isMobile
+    ?'Tutorial para teléfonos móviles: desplazamiento, zoom, música y efectos de sonido.'
+    :'Tutorial para computadores: desplazamiento, zoom, música y efectos de sonido.';
+}
 function openTutorial(){
-  // Resolver dispositivo antes de hacer visible el diálogo. El atributo
-  // controla tanto la imagen como el contenedor, evitando un frame inicial.
-  const tutorialPicture=document.getElementById('tutorialPicture');
-  const isMobile=window.matchMedia('(max-width:700px)').matches;
-  tutorialPicture.dataset.device=isMobile?'mobile':'desktop';
+  setTutorialImage();
   document.getElementById('startScreen').classList.add('dismissed');
   tutorialScreen.classList.add('active');
   document.getElementById('tutorialBackButton').focus();
@@ -667,6 +673,11 @@ function closeTutorial(){
 }
 document.getElementById('viewTutorialButton').addEventListener('click',openTutorial);
 document.getElementById('tutorialBackButton').addEventListener('click',closeTutorial);
+if(tutorialQuery.addEventListener){
+  tutorialQuery.addEventListener('change',()=>{
+    if(tutorialScreen.classList.contains('active')) setTutorialImage();
+  });
+}
 document.addEventListener('keydown',(event)=>{
   if(event.key==='Escape' && tutorialScreen.classList.contains('active')) closeTutorial();
 });
@@ -697,8 +708,8 @@ const desc=[
 "Sigue el camino de puntos hacia abajo para dibujar el trazo recto.",
 "¡Reto final! Dibuja toda la llave de sol siguiendo los puntos, desde el inicio hasta el final, sin levantar el dedo ni soltar el mouse."
 ];
-let level=0,score=0,tries=0,unlocked=0,drawing=false,done=false,last=null,points=[];
-let currentRunMode="all";
+let level=0,score=0,tries=0,unlocked=0,drawing=false,done=false,last=null,points=[],finalStrokeInterrupted=false;
+let activityMode='all'; // 'single' cuando se inicia desde un nivel específico; 'all' para el recorrido completo.
 function syncProgressHud(){
  document.getElementById('hudLevel').textContent=(level+1)+' / 5';
  document.getElementById('hudScore').textContent=score;
@@ -713,9 +724,6 @@ const img=new Image();let guidePixels=null,guidePoints=[];
 let pendingLevel=0;
 const levelIntroImage=document.getElementById('levelIntroImage');
 function showLevelIntro(n){
- document.getElementById('feedbackOverlay').classList.remove('show');
- document.getElementById('check').classList.remove('review-glow');
- document.getElementById('dockCheck').classList.remove('review-glow');
  pendingLevel=n;
  document.getElementById('levelIntroTitle').textContent='Nivel '+(n+1)+': '+names[n];
  const levelImages=[
@@ -757,7 +765,7 @@ document.getElementById('beginLevel').addEventListener('click',()=>{
  centerActivityView();
 });
 function makeLevels(){levels.innerHTML='';for(let i=0;i<5;i++){let b=document.createElement('button');b.className='lv'+(i===level?' active':'')+(i<unlocked?' done':'');b.textContent=i+1;b.disabled=i>unlocked;b.onclick=()=>showLevelIntro(i);levels.appendChild(b)}}
-function loadLevel(n){setFinalLevelControlsLocked(false);document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');document.getElementById('singleLevelHomeButton').style.display='none';document.getElementById('completionHomeButton').style.display='none';level=n;done=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
+function loadLevel(n){setFinalLevelControlsLocked(false);const feedbackBox=document.getElementById('feedbackOverlay');feedbackBox.classList.remove('show','helpTip','successTip','success');feedbackBox.hidden=true;feedbackBox.style.setProperty('display','none','important');feedbackBox.innerHTML='';document.getElementById('fitPlus').classList.remove('zoomNudge');document.getElementById('clear').classList.remove('clearNudge');document.getElementById('dockClear').classList.remove('clearNudge');document.getElementById('next').classList.remove('nextGlow');document.getElementById('dockNext').classList.remove('nextGlow');document.getElementById('check').classList.remove('checkGlow');document.getElementById('dockCheck').classList.remove('checkGlow');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('finalActions').classList.remove('show');level=n;done=false;document.getElementById('check').disabled=false;document.getElementById('dockCheck').disabled=false;points=[];document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);tasks.textContent=(n+1)+". "+names[n];instruction.textContent=desc[n];document.getElementById('leveltag').textContent='Nivel '+(n+1)+' de 5';document.getElementById('dockLevel').textContent='Nivel '+(n+1)+' de 5';syncProgressHud();document.getElementById('message').textContent='Comienza en el punto negro y sigue la guía.';document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;guidePixels=null;guidePoints=[];
 const dataUrl='data:image/png;base64,'+guideData[n];
 img.onload=()=>{
   const off=document.createElement('canvas');off.width=650;off.height=1934;
@@ -803,10 +811,12 @@ img.onerror=()=>{document.getElementById('message').textContent='No se pudo carg
 guide.onerror=()=>{document.getElementById('message').textContent='No se pudo mostrar la guía del nivel.'};
 img.src=dataUrl;guide.src=dataUrl;makeLevels()}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*650/r.width,y:(e.clientY-r.top)*1934/r.height}}
-function down(e){if(done)return;let p=pos(e);if(!points.length){let d=Math.hypot(p.x-325,p.y-1200);if(d>75){document.getElementById('message').textContent='Empieza en el punto negro de la segunda línea desde abajo.';return}}drawing=true;startPencilAudio();document.getElementById('startPulseGroup').style.display='none';document.getElementById('startPulseGroup').style.visibility='hidden';canvas.setPointerCapture(e.pointerId);last=p;points.push(p);updateProgress();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=17;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e34d35'}
+function down(e){if(done||finalStrokeInterrupted)return;let p=pos(e);if(!points.length){let d=Math.hypot(p.x-325,p.y-1200);if(d>75){document.getElementById('message').textContent='Empieza en el punto negro de la segunda línea desde abajo.';return}}drawing=true;startPencilAudio();document.getElementById('startPulseGroup').style.display='none';document.getElementById('startPulseGroup').style.visibility='hidden';canvas.setPointerCapture(e.pointerId);last=p;points.push(p);updateProgress();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=17;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e34d35'}
 function move(e){if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;points.push(p);updateProgress()}
-function up(){if(!drawing)return;drawing=false;stopPencilAudio();ctx.closePath()}
+function up(){if(!drawing)return;drawing=false;stopPencilAudio();ctx.closePath();if(level===4&&!done){const finalCoverage=calculateCoverage();const checkButton=document.getElementById('check');const dockCheckButton=document.getElementById('dockCheck');if(finalCoverage>=80&&!finalStrokeInterrupted){checkButton.classList.add('checkGlow');dockCheckButton.classList.add('checkGlow');}else{checkButton.classList.remove('checkGlow');dockCheckButton.classList.remove('checkGlow');}if(finalCoverage<80){finalStrokeInterrupted=true;const box=document.getElementById('feedbackOverlay');document.getElementById('completionOverlay').classList.remove('show');document.getElementById('message').textContent='Recuerda que debes realizar este trazo de una sola vez, sin soltar el dedo o el mouse.';box.style.removeProperty('display');box.classList.remove('success','successTip');box.classList.add('show','helpTip');box.innerHTML='<img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol guía"><div class="helpCopy"><b>¡Un consejo del caracol!</b><br>Recuerda que debes realizar este trazo de una sola vez, sin soltar el dedo o el mouse.<br>Ajusta el ejercicio con las herramientas de zoom para que calce en toda la pantalla.</div>';document.getElementById('clear').classList.add('clearNudge');document.getElementById('dockClear').classList.add('clearNudge');}}}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();down(e)});canvas.addEventListener('pointermove',e=>{if(drawing){e.preventDefault();move(e)}});canvas.addEventListener('pointerup',e=>{e.preventDefault();up()});canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);
+// Respaldo para pantallas táctiles: algunos navegadores móviles entregan el fin del gesto fuera del canvas.
+window.addEventListener('pointerup',()=>{if(drawing)up()},true);window.addEventListener('pointercancel',()=>{if(drawing)up()},true);window.addEventListener('touchend',()=>{if(drawing)up()}, {capture:true,passive:true});window.addEventListener('touchcancel',()=>{if(drawing)up()}, {capture:true,passive:true});
 function calculateCoverage(){
  // Una sola métrica para la barra y la evaluación: porcentaje de puntos
  // de la guía cubiertos por los segmentos reales del trazo del estudiante.
@@ -837,50 +847,62 @@ function calculateCoverage(){
  }
  return Math.round(hits/Math.max(1,samples.length)*100);
 }
+
+// Bloqueo irreversible durante la pantalla de felicitación del nivel 5.
+// Se aplica tanto a los controles principales como a sus controles del dock.
 let finalLevelControlsLocked=false;
 const finalLevelControlIds=['clear','dockClear','fitMinus','fitPlus','fitReset'];
 function setFinalLevelControlsLocked(locked){
  finalLevelControlsLocked=Boolean(locked);
  finalLevelControlIds.forEach(id=>{
-  const control=document.getElementById(id);
-  if(!control)return;
-  control.disabled=finalLevelControlsLocked;
-  control.setAttribute('aria-disabled',String(finalLevelControlsLocked));
-  control.classList.toggle('final-level-locked',finalLevelControlsLocked);
-  control.title=finalLevelControlsLocked
-   ? 'Control bloqueado: has completado el nivel 5.'
-   : '';
+  document.querySelectorAll('[id="'+id+'"]').forEach(control=>{
+   control.disabled=finalLevelControlsLocked;
+   control.setAttribute('aria-disabled',String(finalLevelControlsLocked));
+   control.classList.toggle('final-level-locked',finalLevelControlsLocked);
+   control.title=finalLevelControlsLocked?'Control bloqueado: has completado el nivel 5.':'';
+  });
  });
 }
-// Respaldo de seguridad: impide ejecutar estas acciones incluso si algún
-// navegador o script externo intenta activar programáticamente los controles.
 finalLevelControlIds.forEach(id=>{
- const control=document.getElementById(id);
- if(control){
+ document.querySelectorAll('[id="'+id+'"]').forEach(control=>{
   control.addEventListener('click',event=>{
    if(finalLevelControlsLocked){
     event.preventDefault();
     event.stopImmediatePropagation();
    }
   },true);
- }
+ });
 });
 function showFeedback(message,success=false){
  const box=document.getElementById('feedbackOverlay');
+ box.hidden=false;
+ box.style.removeProperty('display');
  const completion=document.getElementById('completionOverlay');
  document.getElementById('message').textContent=message;
- document.getElementById('singleLevelHomeButton').style.display=(success && currentRunMode==='single' && level<4)?'block':'none';
- document.getElementById('completionHomeButton').style.display='none';
  if(success && level===4){
   setFinalLevelControlsLocked(true);
   box.classList.remove('show');
-  document.getElementById('completionMessage').querySelector('.completionText').textContent=currentRunMode==='single'?'¡Felicitaciones! Has completado el nivel 5.':'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.';
-  completion.classList.add('show');
+  document.getElementById('completionMessage').innerHTML='<img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol guía"><div class="completionCopy">'+message+'</div>';
+  completion.classList.add('show');document.getElementById('completionMessage').classList.add('completionGlow');
  }else{
   completion.classList.remove('show');
-  document.getElementById('feedbackText').textContent=message;
+  box.classList.remove('helpTip','successTip');
+  if(success){
+   box.innerHTML='<img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol guía"><div class="successCopy">'+message+'</div>';
+   box.classList.add('successTip');
+  }else{
+   box.textContent=message;
+  }
   box.classList.add('show');
   box.classList.toggle('success',success);
+  if(success && activityMode==='single'){
+   const back=document.createElement('button');
+   back.type='button';back.id='returnHomeAfterLevel';
+   back.className='returnHomeButton';
+   back.textContent='← Volver al inicio';
+   back.addEventListener('click',returnToHome);
+   box.appendChild(back);
+  }
  }
 } 
 function updateProgress(){
@@ -959,7 +981,8 @@ function launchConfetti(){
 }
 
 function evaluate(){
- if(finalLevelControlsLocked)return;
+ // Un nivel aprobado queda bloqueado: no se vuelve a evaluar ni a reproducir la celebración.
+ if(done)return;
  if(points.length<15){showFeedback('Tu trazo es muy corto. Inténtalo siguiendo toda la guía.');return}
  tries++;document.getElementById('tries').textContent=tries;syncProgressHud();
  if(!guidePoints.length){showFeedback('La guía todavía se está cargando. Espera un momento.');return}
@@ -971,33 +994,56 @@ function evaluate(){
  document.getElementById('progress').textContent='Trazado cubierto: '+pct+'%';
  if(pct>=80){
    stopPencilAudio();playCelebration();
-   if(level===4){document.getElementById('check').classList.add('review-glow');document.getElementById('dockCheck').classList.add('review-glow');}
    if(!done){score++;document.getElementById('score').textContent=score;syncProgressHud();if(level===4)launchConfetti();}
    done=true;unlocked=Math.max(unlocked,level+1);
+   // Bloquear Revisar en todos los niveles para impedir evaluaciones y sonidos repetidos.
+   const checkButton=document.getElementById('check');
+   const dockCheckButton=document.getElementById('dockCheck');
+   checkButton.disabled=true;dockCheckButton.disabled=true;
+   checkButton.classList.remove('checkGlow');dockCheckButton.classList.remove('checkGlow');
    showFeedback(level===4?'¡Felicitaciones! Has completado todos los niveles y dibujado la llave de sol.':'¡Muy bien! Has completado este movimiento.',true);
    if(level===4)document.getElementById('finalActions').classList.add('show');
-   document.getElementById('next').disabled=level===4 || currentRunMode==='single';
-   document.getElementById('dockNext').disabled=level===4 || currentRunMode==='single';
-   if(level<4 && currentRunMode==='all'){
-    document.getElementById('next').disabled=false;
-    document.getElementById('dockNext').disabled=false;
-   }
+   const canAdvance=activityMode==='all'&&level<4;
+   document.getElementById('next').disabled=!canAdvance;
+   document.getElementById('dockNext').disabled=!canAdvance;
+   document.getElementById('next').classList.toggle('nextGlow',canAdvance);
+   document.getElementById('dockNext').classList.toggle('nextGlow',canAdvance);
    makeLevels();
  }else{
-   if(level===4){document.getElementById('check').classList.remove('review-glow');document.getElementById('dockCheck').classList.remove('review-glow');}
    done=false;
    document.getElementById('next').disabled=true;
    document.getElementById('dockNext').disabled=true;
    showFeedback('Has alcanzado un '+pct+'%. Necesitas alcanzar al menos el 80% del trazado para avanzar. ¡Inténtalo nuevamente!',false);
+   const helpBox=document.getElementById('feedbackOverlay');helpBox.classList.add('helpTip');
+   helpBox.innerHTML='<img src="https://i.postimg.cc/503Ntbwc/caracol-oton-al.png" alt="Caracol guía"><div class="helpCopy">¿Te está costando un poco? ¡No te preocupes! Intenta hacer zoom al ejercicio para realizar el trazo con mayor precisión.<br><br>Presiona el botón de borrar y vuelve a intentarlo. Recuerda que debes cumplir con un 80% de precisión en el trazo para avanzar al siguiente nivel.</div>';
+   document.getElementById('fitPlus').classList.add('zoomNudge');
  }
 }
 document.getElementById('check').onclick=evaluate;
-document.getElementById('clear').onclick=()=>{if(finalLevelControlsLocked)return;document.getElementById('feedbackOverlay').classList.remove('show');document.getElementById('check').classList.remove('review-glow');document.getElementById('dockCheck').classList.remove('review-glow');document.getElementById('finalActions').classList.remove('show');points=[];drawing=false;stopPencilAudio();document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);done=false;document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('message').textContent='Inténtalo otra vez. Comienza en el punto negro.';document.getElementById('next').disabled=true};
+function returnToHome(){
+ stopAllGameAudio();
+ document.getElementById('levelIntro').classList.remove('show');
+ document.body.classList.remove('levelIntroOpen','gameStarted');
+ document.getElementById('levelSelectScreen').classList.remove('active');
+ document.getElementById('tutorialScreen').classList.remove('active');
+ document.getElementById('startScreen').classList.remove('dismissed');
+ document.getElementById('feedbackOverlay').classList.remove('show','success','successTip','helpTip');
+ document.getElementById('feedbackOverlay').hidden=true;
+ document.getElementById('feedbackOverlay').innerHTML='';
+ document.getElementById('completionOverlay').classList.remove('show');
+ document.getElementById('finalActions').classList.remove('show');
+ document.getElementById('next').disabled=true;
+ document.getElementById('dockNext').disabled=true;
+ document.getElementById('check').disabled=true;
+ document.getElementById('dockCheck').disabled=true;
+ activityMode='all';
+}
+document.getElementById('clear').onclick=()=>{if(finalLevelControlsLocked)return;document.getElementById('check').disabled=false;document.getElementById('dockCheck').disabled=false;document.getElementById('fitPlus').classList.remove('zoomNudge');document.getElementById('clear').classList.remove('clearNudge');document.getElementById('dockClear').classList.remove('clearNudge');document.getElementById('next').classList.remove('nextGlow');document.getElementById('dockNext').classList.remove('nextGlow');document.getElementById('check').classList.remove('checkGlow');document.getElementById('dockCheck').classList.remove('checkGlow');document.getElementById('next').disabled=true;document.getElementById('dockNext').disabled=true;const feedbackBox=document.getElementById('feedbackOverlay');feedbackBox.classList.remove('show','helpTip','successTip','success');feedbackBox.hidden=true;feedbackBox.style.setProperty('display','none','important');feedbackBox.innerHTML='';document.getElementById('finalActions').classList.remove('show');points=[];drawing=false;finalStrokeInterrupted=false;stopPencilAudio();document.getElementById('startPulseGroup').style.display='block';document.getElementById('startPulseGroup').style.visibility='visible';ctx.clearRect(0,0,650,1934);done=false;document.getElementById('fill').style.width='0%';document.getElementById('dockFill').style.width='0%';document.getElementById('dockProgress').textContent='0%';document.getElementById('progress').textContent='Trazado cubierto: 0%';document.getElementById('precision').textContent='Precisión: pendiente';document.getElementById('message').textContent='Inténtalo otra vez. Comienza en el punto negro.';document.getElementById('next').disabled=true};
 document.getElementById('next').onclick=()=>{if(level<4&&level<unlocked)showLevelIntro(level+1);else if(level===4&&done)document.getElementById('message').textContent='¡Misión cumplida! Has construido la llave de sol.'};
 
 
 const dockControls=document.getElementById('dockControls');
-document.getElementById('dockClear').addEventListener('click',()=>{if(!finalLevelControlsLocked)document.getElementById('clear').click()});
+document.getElementById('dockClear').addEventListener('click',()=>document.getElementById('clear').click());
 document.getElementById('dockCheck').addEventListener('click',()=>document.getElementById('check').click());
 document.getElementById('dockNext').addEventListener('click',()=>document.getElementById('next').click());
 const pagePosition=document.getElementById('pagePosition');
@@ -1019,7 +1065,7 @@ let fitPercent=defaultFitPercent;
 const drawingStage=document.getElementById('drawingStage');
 function applyFit(){drawingStage.style.transform='scale('+(fitPercent/100)+')';drawingStage.style.transformOrigin='top center';document.getElementById('fitLabel').textContent=fitPercent+'%';}
 document.getElementById('fitMinus').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=Math.max(50,fitPercent-10);applyFit()});
-document.getElementById('fitPlus').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=Math.min(100,fitPercent+10);applyFit()});
+document.getElementById('fitPlus').addEventListener('click',()=>{if(finalLevelControlsLocked)return;document.getElementById('fitPlus').classList.remove('zoomNudge');fitPercent=Math.min(100,fitPercent+10);applyFit()});
 document.getElementById('fitReset').addEventListener('click',()=>{if(finalLevelControlsLocked)return;fitPercent=defaultFitPercent;applyFit()});
 applyFit();
 
@@ -1037,17 +1083,97 @@ pencilAudio.volume=0.22;
 celebrationAudio.volume=0.42;
 function startGameAudio(){
  if(!audioStarted){audioStarted=true;}
+ preparePencilAudio();
+ if(pencilAudioContext&&pencilAudioContext.state==='suspended')pencilAudioContext.resume().catch(()=>{});
  if(musicEnabled){bgMusic.play().catch(()=>{});}
 }
+let pencilAudioContext=null,pencilAudioBuffer=null,pencilAudioLoadPromise=null,pencilSource=null,pencilGain=null;
+function preparePencilAudio(){
+ if(pencilAudioBuffer)return Promise.resolve(true);
+ if(pencilAudioLoadPromise)return pencilAudioLoadPromise;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return Promise.resolve(false);
+ try{
+  pencilAudioContext=pencilAudioContext||new AudioContextClass();
+  pencilGain=pencilGain||pencilAudioContext.createGain();
+  pencilGain.gain.value=0.22;
+  if(!pencilGain._connected){pencilGain.connect(pencilAudioContext.destination);pencilGain._connected=true;}
+  pencilAudioLoadPromise=(async()=>{
+   const response=await fetch(pencilAudio.src);
+   if(!response.ok)throw new Error('No se pudo cargar el efecto del lápiz');
+   const encodedAudio=await response.arrayBuffer();
+   const decoded=await pencilAudioContext.decodeAudioData(encodedAudio);
+   // Elimina únicamente el silencio digital de los extremos del MP3.
+   // Así el punto de repetición queda dentro del sonido y no en el padding del archivo.
+   let peak=0;
+   for(let ch=0;ch<decoded.numberOfChannels;ch++){
+    const data=decoded.getChannelData(ch);
+    for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));
+   }
+   const threshold=Math.max(0.0003,peak*0.001);
+   let first=decoded.length,last=0;
+   for(let ch=0;ch<decoded.numberOfChannels;ch++){
+    const data=decoded.getChannelData(ch);
+    for(let i=0;i<data.length;i++){
+     if(Math.abs(data[i])>threshold){if(i<first)first=i;if(i>last)last=i;}
+    }
+   }
+   const startFrame=first===decoded.length?0:first;
+   const endFrame=last===0?decoded.length:last+1;
+   if(startFrame===0&&endFrame===decoded.length){
+    pencilAudioBuffer=decoded;
+   }else{
+    const frameCount=Math.max(1,endFrame-startFrame);
+    const trimmed=pencilAudioContext.createBuffer(decoded.numberOfChannels,frameCount,decoded.sampleRate);
+    for(let ch=0;ch<decoded.numberOfChannels;ch++){
+     trimmed.copyToChannel(decoded.getChannelData(ch).subarray(startFrame,endFrame),ch);
+    }
+    pencilAudioBuffer=trimmed;
+   }
+   return true;
+  })().catch(error=>{
+   console.warn('Se utilizará la reproducción de audio alternativa para el lápiz.',error);
+   return false;
+  });
+  return pencilAudioLoadPromise;
+ }catch(error){
+  console.warn('Web Audio API no está disponible para el efecto del lápiz.',error);
+  return Promise.resolve(false);
+ }
+}
 function startPencilAudio(){
- if(fxEnabled){pencilAudio.currentTime=0;pencilAudio.play().catch(()=>{});}
+ if(!fxEnabled)return;
+ if(pencilSource)return;
+ if(pencilAudioContext&&pencilAudioBuffer){
+  if(pencilAudioContext.state==='suspended')pencilAudioContext.resume().catch(()=>{});
+  pencilSource=pencilAudioContext.createBufferSource();
+  pencilSource.buffer=pencilAudioBuffer;
+  pencilSource.loop=true;
+  pencilSource.loopStart=0;
+  pencilSource.loopEnd=pencilAudioBuffer.duration;
+  pencilSource.connect(pencilGain);
+  pencilSource.onended=()=>{if(pencilSource){pencilSource.disconnect();pencilSource=null;}};
+  pencilSource.start(0);
+ }else{
+  // Respaldo para navegadores sin Web Audio API o si la decodificación falla.
+  pencilAudio.currentTime=0;
+  pencilAudio.play().catch(()=>{});
+ }
 }
 function stopPencilAudio(){
- pencilAudio.pause();pencilAudio.currentTime=0;
+ if(pencilSource){
+  const source=pencilSource;
+  pencilSource=null;
+  source.onended=null;
+  try{source.stop(0);}catch(error){}
+  try{source.disconnect();}catch(error){}
+ }
+ pencilAudio.pause();
+ pencilAudio.currentTime=0;
 }
 function stopAllGameAudio(){
  bgMusic.pause();
- pencilAudio.pause();pencilAudio.currentTime=0;
+ stopPencilAudio();
  celebrationAudio.pause();celebrationAudio.currentTime=0;
  drawing=false;
 }
